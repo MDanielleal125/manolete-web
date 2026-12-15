@@ -73,3 +73,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   outline-offset: 3px;
 }
 @media(max-width:620px) { .strip { background-size: 22px 22px; } }
+/* Nombre de marca */
+.brand { gap: 10px; }
+.brand-name { font: 800 29px/.9 B, Impact, sans-serif; color: #fff8f5; letter-spacing: .015em; }
+.brand-name small { display: block; margin-top: 5px; font: 700 10px/1 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #ff6269; }
+.hero-brand {
+  font: italic 800 clamp(70px, 10.2vw, 180px)/.83 B, Impact, sans-serif;
+  color: #f53442;
+  letter-spacing: -.035em;
+  text-shadow: 2px 3px 0 #700d18;
+  margin-bottom: 20px;
+  position: relative;
+}
+.hero-brand span { color: #fff8f5; }
+.hero h1 { font-size: clamp(35px, 4.1vw, 72px); margin: 14px 0; }
+.hero p { margin-bottom: 18px; }
+@media(max-width:620px) {
+  .brand-name { font-size: 24px; }
+  .hero-brand { font-size: 19vw; margin-bottom: 15px; }
+  .hero h1 { font-size: 9vw; }
+}
