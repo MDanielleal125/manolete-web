@@ -93,3 +93,349 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .hero-brand { font-size: 19vw; margin-bottom: 15px; }
   .hero h1 { font-size: 9vw; }
 }
+/* Parallax Banner: texto y fachada en áreas independientes */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+  grid-template-rows: auto auto auto auto auto;
+  align-content: center;
+  align-items: start;
+  justify-content: initial;
+  gap: 0 3%;
+  min-height: clamp(480px, 46vw, 740px);
+  padding: clamp(30px, 4vw, 72px) 6%;
+  background: radial-gradient(ellipse at 90% 45%, #421b23, #171114 65%);
+}
+.hero .hero-brand, .hero .kicker, .hero h1, .hero p, .hero .actions {
+  grid-column: 1;
+  position: relative;
+  min-width: 0;
+  z-index: 1;
+}
+.hero .hero-brand { grid-row: 1; font-size: clamp(48px, 8vw, 150px); }
+.hero .kicker { grid-row: 2; }
+.hero h1 { grid-row: 3; font-size: clamp(30px, 3.7vw, 66px); }
+.hero p { grid-row: 4; max-width: 95%; color: #f2e5e3; }
+.hero .actions { grid-row: 5; flex-wrap: wrap; }
+.hero .stamp, .hero::before { display: none; }
+.hero .building {
+  position: relative;
+  inset: auto;
+  grid-column: 2;
+  grid-row: 1 / 6;
+  align-self: center;
+  width: 100%;
+  height: clamp(400px, 40vw, 660px);
+  margin: 0;
+  aspect-ratio: auto;
+  overflow: hidden;
+  background: none;
+  transform: none;
+  mask-image: none;
+  z-index: 0;
+  border-radius: 14px;
+}
+.hero .building::before {
+  content: "";
+  position: absolute;
+  inset: 14px 0;
+  background: url("../img/hero_section/edificio_manolete.png") center / contain no-repeat;
+}
+.hero .building::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(23,17,20,.16), transparent 36%);
+  pointer-events: none;
+}
+/* Desplazamiento leve dentro del margen reservado para la foto. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+    .hero .building::before {
+      animation: manolete-facade-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes manolete-facade-drift {
+      from { transform: translateY(-10px); }
+      to { transform: translateY(10px); }
+    }
+  }
+}
+@media(max-width:820px) {
+  .hero { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); min-height: 420px; }
+  .hero .building { height: 350px; }
+  .hero .hero-brand { font-size: 7.5vw; }
+  .hero p { max-width: 100%; font-size: 16px; }
+  .hero .actions { gap: 12px; }
+}
+@media(max-width:620px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 0;
+    padding: 16px 5% 32px;
+    gap: 0;
+  }
+  .hero .building {
+    grid-column: 1;
+    grid-row: 1;
+    height: 85vw;
+    max-height: 460px;
+    width: 100%;
+    margin: 0 0 16px;
+  }
+  .hero .building::before { inset: 0; }
+  .hero .hero-brand { grid-row: 2; font-size: 18vw; margin-bottom: 12px; }
+  .hero .kicker { grid-row: 3; }
+  .hero h1 { grid-row: 4; font-size: 9vw; }
+  .hero p { grid-row: 5; max-width: 100%; }
+  .hero .actions { grid-row: 6; }
+  .hero .hero-brand, .hero .kicker, .hero h1, .hero p, .hero .actions { grid-column: 1; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .hero .building::before { animation: none; transform: none; }
+}
+
+/* Banner cinematográfico de ancho completo */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: clamp(540px, 48vw, 780px);
+  padding: clamp(44px, 5vw, 90px) 6%;
+  background: #171114;
+  isolation: isolate;
+}
+.hero::before { display: none; content: none; }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, #171114 0%, rgba(23,17,20,.97) 26%, rgba(23,17,20,.70) 39%, rgba(23,17,20,.10) 57%, transparent 76%);
+  pointer-events: none;
+}
+.hero .building {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 65%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  background: url("../img/hero_section/edificio_manolete.png") right center / contain no-repeat;
+  z-index: 0;
+  overflow: hidden;
+  mask-image: none;
+}
+.hero .building::before, .hero .building::after { content: none; animation: none; }
+.hero .hero-brand, .hero .kicker, .hero h1, .hero p, .hero .actions {
+  position: relative;
+  z-index: 2;
+}
+.hero .hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(46px, 6.3vw, 110px);
+  margin: 0 0 24px;
+}
+.hero-brand img {
+  width: clamp(66px, 7vw, 118px);
+  height: clamp(66px, 7vw, 118px);
+  object-fit: contain;
+  filter: drop-shadow(0 5px 15px #0007);
+}
+.hero .kicker { margin-bottom: 2px; }
+.hero h1 { font-size: clamp(36px, 4.2vw, 76px); }
+.hero p { max-width: min(420px, 42%); }
+.hero .actions { flex-wrap: wrap; }
+header .brand img { width: 66px; height: 66px; }
+@media (max-width: 820px) and (min-width: 621px) {
+  .hero { min-height: 470px; }
+  .hero .hero-brand { font-size: 6vw; gap: 10px; }
+  .hero-brand img { width: 54px; height: 54px; }
+  .hero p { max-width: 45%; }
+}
+@media (max-width: 620px) {
+  .hero { display: flex; min-height: 0; padding: 0 5% 32px; }
+  .hero::after { content: none; }
+  .hero .building {
+    position: relative;
+    inset: auto;
+    order: -1;
+    width: 110%;
+    height: min(100vw, 58vh);
+    max-height: 480px;
+    margin: 0 -5% 18px;
+    background-position: center;
+  }
+  .hero .hero-brand { font-size: 12vw; gap: 12px; margin-bottom: 16px; }
+  .hero-brand img { width: 60px; height: 60px; }
+  .hero h1 { font-size: 9vw; }
+  .hero p { max-width: 100%; }
+  header .brand img { width: 48px; height: 48px; }
+}
+/* Imagen ambiental ilustrativa para el banner */
+.hero {
+  background: linear-gradient(rgba(23,17,20,.46), rgba(23,17,20,.46)),
+    url("../img/hero_section/manolete-corredor-abierto-v5.png") center / cover no-repeat #171114;
+}
+.hero .building {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 98%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 98%, transparent);
+}
+.hero .hero-brand span::after { content: none; }
+@media (max-width: 620px) {
+  .hero { background-position: 65% center; }
+  .hero .building { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* Hero gastronómico cinematográfico */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  min-height: clamp(570px, 46vw, 820px);
+  padding: clamp(42px, 5vw, 90px) 6%;
+  background: #171114;
+}
+.hero .building {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  transform: none;
+  background: url("../img/hero_section/edificio_manolete.png") center 42% / cover no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
+  z-index: 0;
+}
+.hero .building::before, .hero .building::after, .hero::before {
+  content: none;
+  display: none;
+  animation: none;
+}
+.hero::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(20,12,17,.94) 0%, rgba(20,12,17,.79) 26%, rgba(20,12,17,.42) 51%, rgba(20,12,17,.12) 78%, rgba(20,12,17,.19) 100%),
+    linear-gradient(0deg, rgba(20,12,17,.45), transparent 32%);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: min(48%, 680px);
+}
+.hero .hero-brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 20px);
+  font-size: clamp(44px, 6.1vw, 108px);
+  margin: 0 0 20px;
+  white-space: nowrap;
+}
+.hero-brand img {
+  width: clamp(58px, 6.5vw, 110px);
+  height: clamp(58px, 6.5vw, 110px);
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 15px #0007);
+}
+.hero .hero-brand span { color: #fff8f5; }
+.hero .hero-brand span::after { content: none; }
+.hero h1 { font-size: clamp(36px, 4.2vw, 76px); }
+.hero p { max-width: 430px; color: #f2e5e3; }
+.hero .actions { flex-wrap: wrap; }
+.hero-feature {
+  position: absolute;
+  z-index: 2;
+  right: 4%;
+  bottom: 6%;
+  display: block;
+  width: clamp(210px, 24vw, 390px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid #ffffff52;
+  border-radius: 14px;
+  box-shadow: 0 12px 34px #0007;
+  background: #21171b;
+}
+.hero-feature img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-feature span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 24px 12px 10px;
+  color: white;
+  background: linear-gradient(transparent, #140b10df);
+  font: 700 13px Arial, sans-serif;
+}
+.hero-feature:focus-visible { outline-offset: 4px; }
+@supports (animation-timeline: view()) {
+  @media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+    .hero .building {
+      animation: manolete-background-pan linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes manolete-background-pan {
+      from { background-position: center 38%; }
+      to { background-position: center 48%; }
+    }
+  }
+}
+@media (max-width: 820px) and (min-width: 621px) {
+  .hero { min-height: 480px; padding-inline: 4%; }
+  .hero-content { width: 51%; }
+  .hero .hero-brand { font-size: 5.5vw; }
+  .hero-brand img { width: 48px; height: 48px; }
+  .hero p { max-width: 100%; }
+  .hero-feature { width: 190px; }
+}
+@media (max-width: 620px) {
+  .hero {
+    min-height: 630px;
+    justify-content: flex-end;
+    padding: 36px 5% 24px;
+  }
+  .hero .building { background-position: 58% top; }
+  .hero::after {
+    background: linear-gradient(0deg, #171114 0%, rgba(23,17,20,.92) 30%, rgba(23,17,20,.48) 64%, rgba(23,17,20,.08) 100%);
+  }
+  .hero-content { width: 100%; }
+  .hero .hero-brand { font-size: 12vw; margin-bottom: 14px; }
+  .hero-brand img { width: 55px; height: 55px; }
+  .hero h1 { font-size: 9vw; }
+  .hero p { max-width: 100%; }
+  .hero-feature {
+    position: relative;
+    inset: auto;
+    width: min(240px, 65%);
+    margin-top: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .building { animation: none; }
+}

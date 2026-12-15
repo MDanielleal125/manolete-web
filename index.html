@@ -1,8 +1,38 @@
 <!doctype html><html lang="es-CO"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Manolete · Comidas rápidas en Piedecuesta</title>
-<link rel="icon" type="image/png" href="img/brand_mark/Logo_Manolete.png"><link rel="stylesheet" href="src/styles.css">
+<link rel="icon" type="image/png" href="img/brand_mark/Logo_Manolete.png"><link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/hero-slider.css"><link rel="stylesheet" href="src/music/player.css">
 <header><a class=brand href="#inicio" aria-label="Manolete, inicio"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span class="brand-name">MANOLETE<small>Comidas rápidas</small></span></a><nav><a href="#inicio">Inicio</a><a href="#menu">La carta</a><a href="#visita">Visítanos</a></nav><button class="cta cart" onclick="bag()"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Mi pedido <b id=count>0</b></button></header>
-<div id=inicio class=hero><div class="food building" role="img" aria-label="Fachada de Manolete en Piedecuesta"></div><div class=hero-brand>MANOLETE<span>.</span></div><div class=kicker><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Piedecuesta, Santander</div><h1>Los grandes<br>antojos tienen<br><span>nombre.</span></h1><p>Hamburguesas, perros y papas locas. Arma tu pedido y confírmalo con nosotros por WhatsApp.</p><div class=actions><a class=cta href="#menu">Explorar menú</a><a href="#visita">Cómo llegar</a></div><div class=stamp>Hecho en<br>Piedecuesta</div></div><div class=strip></div>
+<section id="inicio" class="hero menu-slider" aria-label="Conoce Manolete" aria-roledescription="carrusel">
+  <div class="slider-visuals" aria-hidden="true">
+    <img class="slider-image is-active" src="img/hero_section/edificio_manolete.png" alt="" fetchpriority="high">
+  </div>
+  <div class="hero-content">
+    <div class="hero-brand"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span>MANOLETE</span></div>
+    <div class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Piedecuesta, Santander</div>
+    <h1><span id="slide-title">Los grandes antojos tienen</span> <span id="slide-accent">nombre.</span></h1>
+    <p id="slide-description">Hamburguesas, perros y papas locas. Arma tu pedido y confírmalo con nosotros por WhatsApp.</p>
+    <div class="actions"><a class="cta" href="#menu">Explorar menú</a><a href="#visita">Cómo llegar</a></div>
+  </div>
+  <div class="slider-controls" aria-label="Controles del carrusel">
+    <button type="button" class="slider-arrow" id="slide-prev" aria-label="Imagen anterior">‹</button>
+    <div class="slider-dots" id="slide-dots"></div>
+    <button type="button" class="slider-arrow" id="slide-next" aria-label="Imagen siguiente">›</button>
+    <button type="button" class="slider-pause" id="slide-pause" aria-label="Pausar reproducción automática">Pausar</button>
+  </div>
+  <div class="music-player">
+    <div class="music-actions">
+      <button type="button" class="slider-music" id="music-toggle" aria-pressed="false" title="Activar música">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="19" rx="3" ry="2"/><ellipse cx="17" cy="17" rx="3" ry="2"/></svg>
+        <span class="music-label">Activar música</span>
+      </button>
+      <button type="button" class="music-next" id="music-next" hidden aria-label="Siguiente canción">›</button>
+    </div>
+    <p class="music-track" id="music-track"></p>
+    <p class="music-notice" id="music-status" role="status" aria-live="polite"></p>
+    <audio id="manolete-audio" preload="none"></audio>
+  </div>
+  <span class="slider-status" id="slide-status" aria-live="polite" aria-atomic="true"></span>
+</section><div class="strip"></div>
 <section id=menu><h2>¿Qué se te antoja hoy?</h2><p class=sub>Vista previa · Imágenes ilustrativas y precios de ejemplo en pesos colombianos. Confirma disponibilidad y valores por WhatsApp.</p><div class=tabs id=tabs></div><div class=cards id=cards></div></section>
 <section class=visit id=visita><div><div class=kicker>La Candelaria</div><h2>Nos vemos en Manolete</h2><p>Calle 14 #6A-06, Piedecuesta, Santander.<br>Ven a comer en el local o recoge tu pedido.</p><a class=cta target=_blank rel=noopener href="https://www.google.com/maps/search/?api=1&query=Comidas+Rapidas+Manolete+Piedecuesta+Santander">Abrir Google Maps</a></div><iframe title="Ubicación de Manolete" loading=lazy src="https://maps.google.com/maps?q=6.9820962,-73.049309&z=17&output=embed"></iframe></section>
 <footer class=row><a class=brand href="#inicio" aria-label="Manolete, inicio"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span class="brand-name">MANOLETE<small>Comidas rápidas</small></span></a><a href="https://wa.me/573164669253" target=_blank rel=noopener>WhatsApp +57 316 466 9253</a></footer>
-<dialog id=d></dialog><script src="src/app.js" defer></script></html>
+<dialog id=d></dialog><script src="src/app.js" defer></script><script src="src/hero-slider.js" defer></script><script src="src/music/playlist.js" defer></script><script src="src/music/player.js" defer></script></html>

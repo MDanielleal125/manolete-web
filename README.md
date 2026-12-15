@@ -42,3 +42,22 @@ git push -u origin main
 ```
 
 Reemplaza TU_USUARIO y TU_REPOSITORIO por tus datos. Para siguientes versiones usa git add ., git commit -m "Describe el cambio" y git push. No subas contraseñas ni datos de clientes.
+
+## Música del sitio
+
+Las canciones se guardan en `assets/music/`. Puedes usar MP3, WAV, OGG o M4A compatibles con el navegador.
+
+1. Copia tus archivos a `assets/music/`.
+2. Abre `src/music/playlist.js`.
+3. Agrega una fila por canción y cambia `enabled: true` para incluirla. Usa `false` para desactivarla.
+4. Ajusta `volume` entre 0 y 1, `shuffle` para orden aleatorio y `autoplay` para solicitar reproducción automática.
+
+```js
+{ title: 'Mi canción', src: 'assets/music/mi-cancion.mp3', enabled: true }
+```
+
+El reproductor recorre las canciones activas y repite la lista al terminar. Si el navegador bloquea el audio automático, muestra un aviso junto a **Activar música**. La persona puede pulsar el botón para escucharlo.
+
+El código del reproductor está en `src/music/player.js` y sus estilos en `src/music/player.css`. La pista de ejemplo se puede regenerar con `node src/music/generar-musica.cjs`.
+
+Publica también las carpetas `img/` y `assets/music/` junto con `index.html` y `src/`. Usa únicamente canciones para las que tengas permiso de publicación.

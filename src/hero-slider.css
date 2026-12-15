@@ -1,0 +1,170 @@
+/* Carrusel de Manolete */
+.hero.menu-slider {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  min-height: clamp(570px, 47vw, 800px);
+  padding: 48px 6% 108px;
+  background: #171114;
+}
+.menu-slider::before, .menu-slider::after { content: none; display: none; }
+.slider-visuals, .slider-image { position: absolute; inset: 0; width: 100%; height: 100%; }
+.slider-visuals { z-index: 0; overflow: hidden; }
+.slider-image {
+  display: block;
+  object-fit: cover;
+  object-position: var(--slide-position, center 42%);
+  opacity: 0;
+  transform: scale(1.025);
+  transition: opacity .75s ease, transform 7s ease-out;
+}
+.slider-image.is-active { opacity: 1; transform: scale(1); }
+.slider-visuals::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20,12,17,.95), rgba(20,12,17,.78) 27%, rgba(20,12,17,.36) 53%, rgba(20,12,17,.06) 80%),
+    linear-gradient(0deg, rgba(20,12,17,.65), transparent 28%);
+  pointer-events: none;
+}
+.menu-slider .hero-content { position: relative; z-index: 2; width: min(49%, 680px); }
+.menu-slider .hero-brand { margin: 0 0 20px; font-size: clamp(44px, 6vw, 106px); }
+.menu-slider .hero-brand img { width: clamp(58px, 6.3vw, 106px); height: clamp(58px, 6.3vw, 106px); }
+.menu-slider h1 { font-size: clamp(36px, 4.4vw, 78px); margin: 14px 0; }
+.menu-slider h1 #slide-title { color: #fff8f5; }
+.menu-slider h1 #slide-accent { color: #ff414b; display: block; }
+.menu-slider p { max-width: 430px; color: #f2e5e3; }
+.slider-controls {
+  position: absolute;
+  z-index: 3;
+  bottom: 25px;
+  left: 6%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.slider-arrow, .slider-pause {
+  color: #fff;
+  border: 1px solid #ffffff60;
+  background: #1b1116a8;
+  border-radius: 30px;
+}
+.slider-arrow { width: 38px; height: 38px; font: 27px/1 Arial, sans-serif; }
+.slider-pause { min-width: 64px; padding: 8px 12px; font: 700 12px Arial, sans-serif; }
+.slider-arrow:hover, .slider-pause:hover { background: #a31323; }
+.slider-dots { display: flex; align-items: center; gap: 5px; }
+.slider-dot { width: 27px; height: 34px; position: relative; padding: 0; }
+.slider-dot::before, .slider-dot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15px;
+  height: 4px;
+  width: 100%;
+  border-radius: 5px;
+}
+.slider-dot::before { background: #ffffff58; }
+.slider-dot::after { background: #ff414b; transform: scaleX(0); transform-origin: left; }
+.slider-dot[aria-current="true"]::after { transform: scaleX(var(--progress, 0)); }
+.slider-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.menu-slider :focus-visible { outline: 3px solid #ff6269; outline-offset: 3px; }
+@media (max-width: 820px) {
+  .menu-slider .hero-content { width: 53%; }
+  .menu-slider .hero-brand { font-size: 6vw; }
+  .menu-slider .hero-brand img { width: 50px; height: 50px; }
+  .menu-slider p { max-width: 100%; }
+}
+@media (max-width: 620px) {
+  .hero.menu-slider { min-height: 640px; justify-content: flex-end; padding: 30px 5% 90px; }
+  .menu-slider .hero-content { width: 100%; }
+  .menu-slider .hero-brand { font-size: 12vw; margin-bottom: 14px; }
+  .menu-slider .hero-brand img { width: 54px; height: 54px; }
+  .menu-slider h1 { font-size: clamp(34px, 9vw, 54px); }
+  .slider-image { object-position: var(--slide-mobile-position, 72% top); }
+  .slider-visuals::after {
+    background: linear-gradient(0deg, #171114 0%, rgba(23,17,20,.94) 31%, rgba(23,17,20,.48) 61%, rgba(23,17,20,.06) 100%);
+  }
+  .slider-controls { left: 5%; bottom: 20px; gap: 8px; }
+  .slider-dot { width: 22px; }
+  .slider-arrow { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slider-image { transition: none; transform: none; }
+}
+
+
+/* Barrido diagonal de luz cálida entre fotografías */
+.slider-image {
+  z-index: 0;
+  transition: none;
+  transform: none;
+}
+.slider-image.is-leaving { z-index: 1; opacity: 1; }
+.slider-image.is-active { z-index: 2; opacity: 1; transform: none; }
+.slider-image.is-active.is-entering {
+  animation: manolete-diagonal-reveal .95s cubic-bezier(.65, 0, .22, 1) both;
+}
+@keyframes manolete-diagonal-reveal {
+  0% {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: scale(1.055);
+  }
+  50% {
+    clip-path: polygon(34% 0, 100% 0, 100% 100%, 16% 100%);
+    transform: scale(1.025);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: scale(1);
+  }
+}
+.slider-visuals::after { z-index: 4; }
+.slider-visuals::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -25%;
+  left: 0;
+  width: 35%;
+  height: 150%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #b8192720 25%, #ff704b80 49%, #ffd498a0 51%, #e52a3438 72%, transparent);
+  mix-blend-mode: screen;
+}
+.menu-slider.is-changing .slider-visuals::before {
+  animation: manolete-light-sweep .95s cubic-bezier(.65, 0, .22, 1) both;
+}
+@keyframes manolete-light-sweep {
+  0% { opacity: 0; transform: translateX(320%) skewX(-18deg); }
+  22% { opacity: .7; }
+  70% { opacity: .6; }
+  100% { opacity: 0; transform: translateX(-140%) skewX(-18deg); }
+}
+.menu-slider.is-changing .hero-content h1,
+.menu-slider.is-changing .hero-content p {
+  animation: manolete-text-in .55s .15s ease-out both;
+}
+@keyframes manolete-text-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slider-image.is-active.is-entering,
+  .menu-slider.is-changing .slider-visuals::before,
+  .menu-slider.is-changing .hero-content h1,
+  .menu-slider.is-changing .hero-content p { animation: none; }
+}
