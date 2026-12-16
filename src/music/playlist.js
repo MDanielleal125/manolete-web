@@ -1,10 +1,34 @@
-// Rutas relativas a index.html. Agrega archivos en assets/music/ y activa los que quieras.
+// Orden oficial del álbum. Edita los géneros, temas y descripciones aquí.
+// provisional: true muestra un asterisco junto al género.
 window.ManoleteMusic = {
   autoplay: true,
-  volume: 0.32,  // Entre 0 y 1
+  volume: 0.32,
   shuffle: false,
+  // Prioridad del banner; el orden del álbum se conserva en tracks.
+  bannerPriority: ["Vamos pa' Manolete", "VIP en Manolete — V1", "Dímelo, planchero"],
+  album: {"title":"Manolete — 20 años, mil historias","cover":"img/album/manolete-20-anos.png","artist":"Daniel Leal"},
   tracks: [
-    { title: 'Navidad colombiana', src: 'assets/music/navidad-colombiana-original.wav', enabled: true },
-    { title: 'Mi próxima canción', src: 'assets/music/mi-cancion.mp3', enabled: false }
+    {"title":"Cuatro pisos, mil historias","src":"assets/music/01 - Cuatro pisos, mil historias.mp3","description":"Un recorrido por los pisos de Manolete y las historias que se cruzan cada día.","bonus":false,"enabled":true,"genre":"Música urbana narrativa","provisional":true,"theme":"Historia de Manolete"},
+    {"title":"Se prendió la cocina","src":"assets/music/02 - Se prendió la cocina.mp3","description":"Una mirada a la actividad de la cocina cuando empieza la jornada.","bonus":false,"enabled":true,"genre":"Arabian Electro House","provisional":false,"theme":"Fiesta y humor"},
+    {"title":"Veinte años a pulso — El corrido de Don Manuel","src":"assets/music/03 - Veinte años a pulso - El corrido de Don Manuel.mp3","description":"Un homenaje a Don Manuel y a veinte años de esfuerzo al frente de Manolete.","bonus":false,"enabled":true,"genre":"Corrido tumbado","provisional":false,"theme":"Superación y sacrificio"},
+    {"title":"Que se forme el vacilón","src":"assets/music/04 - Que se forme el vacilón.mp3","description":"Una invitación a compartir, celebrar y pasarla bien.","bonus":false,"enabled":true,"genre":"Reguetón old school boricua","provisional":false,"theme":"Fiesta callejera"},
+    {"title":"La cosecha de mis sueños","src":"assets/music/05 - La cosecha de mis sueños.mp3","description":"Una mirada a los sueños que crecen con paciencia y trabajo.","bonus":false,"enabled":true,"genre":"Pasaje llanero sentimental","provisional":false,"theme":"Familia y gratitud"},
+    {"title":"Dímelo, planchero","src":"assets/music/06 - Dímelo, planchero.mp3","description":"Una mirada con humor al trabajo y las conversaciones alrededor de la plancha.","bonus":false,"enabled":true,"genre":"Rap urbano humorístico","provisional":true,"theme":"Comedia en la cocina"},
+    {"title":"From the Block to the Top","src":"assets/music/07 - From the Block to the Top.mp3","description":"Del barrio hacia nuevas metas, con el orgullo de llevar las raíces a todas partes.","bonus":false,"enabled":true,"genre":"West Coast Hip Hop","provisional":false,"theme":"Crecimiento y éxito"},
+    {"title":"Vamos pa' Manolete","src":"assets/music/08 - Vamos pa' Manolete.mp3","description":"Una invitación a encontrarse en Manolete.","bonus":false,"enabled":true,"genre":"Reguetón festivo","provisional":true,"theme":"Celebración"},
+    {"title":"El corrido del equipo Manolete","src":"assets/music/09 - El corrido del equipo Manolete.mp3","description":"Un homenaje al equipo que hace posible cada jornada en el restaurante.","bonus":false,"enabled":true,"genre":"Norteña mexicana","provisional":false,"theme":"Compañerismo"},
+    {"title":"VIP en Manolete — V1","src":"assets/music/10 - VIP en Manolete (V1).mp3","description":"La primera versión de una historia sobre sentirse VIP en Manolete.","bonus":false,"enabled":true,"genre":"Urbano latino","provisional":true,"theme":"Humor y vacilón"},
+    {"title":"De la casa y del barrio","src":"assets/music/11 - De la casa y del barrio.mp3","description":"Una canción sobre la identidad del barrio y el sentido de pertenecer a una casa.","bonus":false,"enabled":true,"genre":"Hip Hop latino","provisional":true,"theme":"Identidad y pertenencia"},
+    {"title":"Llegó el Kevin","src":"assets/music/12 - Llegó el Kevin.mp3","description":"Un título para disfrutar el lado más divertido de las historias del local.","bonus":false,"enabled":true,"genre":"Urbano humorístico","provisional":true,"theme":"Comedia"},
+    {"title":"¡Con el orgullo bien puesto!","src":"assets/music/13 - ¡Con el orgullo bien puesto!.mp3","description":"Una canción sobre el orgullo de la familia y del trabajo hecho con dedicación.","bonus":false,"enabled":true,"genre":"Joropo colombo-venezolano","provisional":false,"theme":"Orgullo y tradición"},
+    {"title":"Manolete en llamas","src":"assets/music/14 - Manolete en llamas.mp3","description":"Una canción que evoca la energía de la cocina y las noches de trabajo.","bonus":false,"enabled":true,"genre":"Electrónica urbana","provisional":true,"theme":"Energía y fiesta"},
+    {"title":"Los que camellan conmigo","src":"assets/music/15 - Los que camellan conmigo.mp3","description":"Un reconocimiento a quienes trabajan hombro a hombro y sostienen el día a día.","bonus":false,"enabled":true,"genre":"Boom Bap colombiano","provisional":false,"theme":"Homenaje a los trabajadores"},
+    {"title":"Manolete, donde manda el sabor","src":"assets/music/16 - Manolete, donde manda el sabor.mp3","description":"Una celebración del sabor que identifica a Manolete.","bonus":false,"enabled":true,"genre":"Música latina festiva","provisional":true,"theme":"Gastronomía"},
+    {"title":"El paquete","src":"assets/music/17 - El paquete.mp3","description":"Una historia de esas que se prestan para la charla y la mamadera de gallo.","bonus":false,"enabled":true,"genre":"Rap callejero humorístico","provisional":true,"theme":"Mamadera de gallo"},
+    {"title":"Don Manuel, llegó el de siempre","src":"assets/music/18 - Don Manuel, llegó el de siempre.mp3","description":"Una escena cotidiana que evoca a los clientes habituales y a Don Manuel.","bonus":false,"enabled":true,"genre":"Música urbana humorística","provisional":true,"theme":"Clientes y ocurrencias"},
+    {"title":"Diciembre sabe a Manolete","src":"assets/music/19 - Diciembre sabe a Manolete.mp3","description":"Una celebración de diciembre y de los encuentros alrededor de la mesa.","bonus":false,"enabled":true,"genre":"Cumbia tropical navideña","provisional":false,"theme":"Navidad y unión"},
+    {"title":"Lo que el dinero no compra","src":"assets/music/20 - Lo que el dinero no compra.mp3","description":"Una pausa para pensar en las personas y los momentos que tienen un valor especial.","bonus":false,"enabled":true,"genre":"Rap conciencia","provisional":false,"theme":"Valores y reflexión"},
+    {"title":"VIP en Manolete — V2","src":"assets/music/21 - VIP en Manolete (V2) - Bonus Track.mp3","description":"Una segunda versión de VIP en Manolete, incluida como tema extra.","bonus":true,"enabled":true,"genre":"Urbano latino","provisional":true,"theme":"Bonus track"},
+    {"title":"Vamos pa' Manolete — Remix","src":"assets/music/22 - Vamos pa' Manolete (Remix) - Bonus Track.mp3","description":"Un remix de Vamos pa' Manolete para cerrar el álbum.","bonus":true,"enabled":true,"genre":"Urbano / Remix","provisional":true,"theme":"Bonus track"}
   ]
 };
