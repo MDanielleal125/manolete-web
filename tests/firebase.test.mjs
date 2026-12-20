@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {makeOrder,seal,randomSecret,TTL_MS} from '../src/checkout/core.mjs';
+const host=process.env.FIREBASE_DATABASE_EMULATOR_HOST;
+test('reglas reales: crear, aislar, validar, inmutabilidad y expiración',{skip:!host},async()=>{
+  const load=await fetch('http://'+host+'/.settings/rules.json?ns=demo-manolete',{method:'PUT',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:fs.readFileSync('firebase/database.rules.json','utf8')});
+  assert.equal(load.status,200,await load.text());
+  const ctx={window:{}};vm.runInNewContext(fs.readFileSync('src/menu-data.js','utf8'),ctx);
+  const catalog=ctx.window.ManoleteMenu;
+  const o=makeOrder([{id:0,opt:0,q:1,n:'Sin cebolla'}],{nombre:'Prueba',tipo:'Recoger en el local',pago:'Efectivo'},catalog);
+  const draft=await seal(o,catalog);
+  const url=token=>'http://'+host+'/drafts/'+token+'.json?ns=demo-manolete';
+  const put=(token,record,admin=false)=>fetch(url(token),{method:'PUT',headers:{'Content-Type':'application/json',...(admin?{Authorization:'Bearer owner'}:{})},body:JSON.stringify(record)});
+  assert.equal((await put(draft.token,draft.record)).status,200);
+  assert.equal((await fetch(url(draft.token))).status,200);
+  assert.notEqual((await put(draft.token,draft.record)).status,200);
+  assert.notEqual((await fetch('http://'+host+'/drafts.json?ns=demo-manolete')).status,200);
+  assert.notEqual((await fetch(url(randomSecret()))).status,200);
+  assert.notEqual((await put(randomSecret(),{...draft.record,lines:[{id:99999,opt:0,q:1}]})).status,200);
+  assert.notEqual((await put(randomSecret(),{...draft.record,lines:[{id:0,opt:0,q:21}]})).status,200);
+  assert.notEqual((await put(randomSecret(),{...draft.record,createdAt:Date.now()-TTL_MS})).status,200);
+  const old=randomSecret();
+  assert.equal((await put(old,{...draft.record,createdAt:Date.now()-TTL_MS-10000},true)).status,200);
+  assert.notEqual((await fetch(url(old))).status,200);
+});

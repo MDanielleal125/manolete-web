@@ -1,19 +1,103 @@
+const $ = id => document.getElementById(id);
+const cash = n => '$' + n.toLocaleString('es-CO');
+const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const items = window.ManoleteMenu;
+const cats = ['Todo','Hamburguesas','Perros','Papas','Desgranados','Carnes y picadas','Bebidas','Adicionales'];
+const dialog = $('d');
+const storageKey = 'manolete-carta-v2';
+let cart = [], category = 0, query = '', form = {};
+try { cart = (JSON.parse(localStorage.getItem(storageKey)) || []).filter(x => items[x.id] && Number.isInteger(x.q) && x.q > 0 && (!items[x.id].opts || items[x.id].opts[x.opt])); } catch {}
+function options(item) { return item.opts || [['Única',item.price]]; }
+function price(x) { return options(items[x.id])[x.opt][1]; }
+function total() { return cart.reduce((sum,x) => sum + price(x)*x.q,0); }
+function update() {
+  $('count').textContent = cart.reduce((sum,x) => sum+x.q,0);
+  try { localStorage.setItem(storageKey,JSON.stringify(cart)); } catch {}
+}
+function photo(item) {
+  return '<div class="menu-photo"><img src="'+esc(item.img)+'" alt="Imagen ilustrativa de '+esc(item.name)+'" loading="lazy" decoding="async"></div>';
+}
+function show(k=category) {
+  category=k;
+  $('tabs').innerHTML=cats.map((n,i)=>'<button type="button" data-cat="'+i+'" class="'+(i===k?'on':'')+'" aria-pressed="'+(i===k)+'">'+esc(n)+'</button>').join('');
+  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k]) && norm(item.name+' '+item.desc).includes(norm(query)));
+  $('menu-count').textContent=found.length+' productos';
+  $('cards').innerHTML=found.map(item=>'<button type="button" class="product" data-pick="'+item.id+'">'+photo(item)+'<h3>'+esc(item.name)+'</h3><p>'+esc(item.desc)+'</p><div class="row">'+(item.opts?'Desde ':'')+cash(item.price)+'<span class="plus">+</span></div></button>').join('') || '<p>No encontramos productos. Prueba otra búsqueda.</p>';
+}
+function pop(title,body) {
+  if(window.ManoleteCheckout) window.ManoleteCheckout.unmount();
+  dialog.innerHTML='<div class="row"><h3>'+esc(title)+'</h3><button aria-label="Cerrar" class="close" type="button" onclick="document.getElementById(\'d\').close()">×</button></div>'+body;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop=0;
+}
+let selected=0, quantity=1;
+function pick(id) {
+  selected=id; quantity=1;
+  const item=items[id];
+  pop(item.name,photo(item)+'<p>'+esc(item.desc)+'</p><form id="pick-form"><label>Presentación<select id="variant">'+options(item).map(([n,p],i)=>'<option value="'+i+'">'+esc(n)+' · '+cash(p)+'</option>').join('')+'</select></label>'+window.ManoleteCustomizations.render(item,esc)+'<label>Otras indicaciones<textarea id="note" maxlength="240" placeholder="Escribe aquí cualquier otra indicación"></textarea></label><div class="row"><div class="qty"><button type="button" id="minus">−</button><b id="qty-val">1</b><button type="button" id="more">+</button></div><b id="pick-total"></b></div><button class="cta wide">Agregar al pedido</button></form>');
+  window.ManoleteCustomizations.bind($('pick-form'));
+  function refresh() { $('qty-val').textContent=quantity; $('pick-total').textContent=cash(options(item)[Number($('variant').value)][1]*quantity); }
+  $('minus').onclick=()=>{quantity=Math.max(1,quantity-1);refresh()};
+  $('more').onclick=()=>{quantity=Math.min(20,quantity+1);refresh()};
+  $('variant').onchange=refresh;
+  $('pick-form').onsubmit=e=>{e.preventDefault();cart.push({id, opt:Number($('variant').value),q:quantity,n:[...window.ManoleteCustomizations.read($('pick-form')),$('note').value.trim()].filter(Boolean).join(', ')});update();bag()};
+  refresh();
+}
+function change(i,v) {
+  cart[i].q=Math.min(20,cart[i].q+v);
+  if(cart[i].q<1) cart.splice(i,1);
+  update();bag();
+}
+function bag() {
+  pop('Mi pedido',!cart.length?'<p class="sub">Tu pedido está vacío.</p><a href="#menu" class="cta wide" onclick="document.getElementById(\'d\').close()">Explorar menú</a>':cart.map((x,i)=>'<div class="entry"><div class="row"><b>'+esc(items[x.id].name)+'</b>'+cash(price(x)*x.q)+'</div><p>'+esc(options(items[x.id])[x.opt][0])+' '+esc(x.n)+'</p><div class="row"><div class="qty"><button onclick="change('+i+',-1)">−</button><b>'+x.q+'</b><button onclick="change('+i+',1)">+</button></div><button class="remove" onclick="change('+i+',-99)">Quitar</button></div></div>').join('')+'<div class="row entry"><b>Subtotal</b><b>'+cash(total())+'</b></div><p class="mini">Domicilio y disponibilidad por confirmar con el local.</p><button class="cta wide" onclick="checkout()">Continuar</button><button class="wide" onclick="document.getElementById(\'d\').close()">Seguir eligiendo</button>');
+}
 
-const $=id=>document.getElementById(id),d=$('d'),cash=n=>'$'+n.toLocaleString('es-CO'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const cats=['Todo','Hamburguesas','Perros','Papas','Para compartir','Bebidas'],items=[['Hamburguesa doble',29000,1,'Doble carne, queso, tocineta, lechuga y tomate.'],['Perro loco',18000,2,'Salchicha, papa triturada, queso y salsas.'],['Papas locas',24000,3,'Papas a la francesa con pollo, carne y queso.'],['Picada familiar',46000,4,'Carne a la plancha, chorizo y papas para compartir.'],['Choripapas',16000,3,'Chorizo dorado, papas a la francesa y salsas.'],['Limonada de coco',9000,5,'Coco, limón y hielo.']];
-let cart=[],q=1,form={};try{cart=JSON.parse(localStorage.getItem('manolete-carta'))||[]}catch{}
-function update(){ $('count').textContent=cart.reduce((a,x)=>a+x.q,0);try{localStorage.setItem('manolete-carta',JSON.stringify(cart))}catch{}}
-function shot(i){return '<div class=shot><div class=food style="--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*100+'%"></div></div>'}
-function show(k){$('tabs').innerHTML=cats.map((n,i)=>'<button class="'+(k==i?'on':'')+'" onclick="show('+i+')">'+n+'</button>').join('');$('cards').innerHTML=items.map(([n,p,c,a],i)=>k&&c!=k?'':'<button class=product onclick="pick('+i+')">'+shot(i)+'<h3>'+n+'</h3><p>'+a+'</p><div class=row>'+cash(p)+'<span class=plus>+</span></div></button>').join('')}
-function pop(t,b){d.innerHTML='<div class=row><h3>'+t+'</h3><button aria-label=Cerrar class=close onclick="d.close()">×</button></div>'+b;d.showModal();d.scrollTop=0}
-function qty(n,f){return '<div class=qty><button type=button onclick="'+f+'-1)">−</button><b>'+n+'</b><button type=button onclick="'+f+'1)">+</button></div>'}
-function pick(i){q=1;pop(items[i][0],shot(i)+'<p>'+items[i][3]+'</p><form onsubmit="event.preventDefault();add('+i+')"><label>Indicaciones<textarea id=note maxlength=100 placeholder="Ej. Sin cebolla"></textarea></label><div class=row id=amount></div><button class="cta wide">Agregar al pedido</button></form>');amount(i,0)}
-function amount(i,v){q=Math.max(1,Math.min(20,q+v));$('amount').innerHTML=qty(q,'amount('+i+',')+'<b>'+cash(items[i][1]*q)+'</b>'}
-function add(i){cart.push({i,q,n:$('note').value.trim()});update();bag()}
-function change(i,v){cart[i].q=Math.min(20,cart[i].q+v);if(cart[i].q<1)cart.splice(i,1);update();bag()}
-function total(){return cash(cart.reduce((a,x)=>a+items[x.i][1]*x.q,0))}
-function bag(){pop('Mi pedido',!cart.length?'<p class=sub>Tu pedido está vacío.</p><a href="#menu" class="cta wide" onclick="d.close()">Explorar menú</a>':cart.map(({i,q,n},j)=>'<div class=entry><div class=row><b>'+items[i][0]+'</b>'+cash(items[i][1]*q)+'</div><p>'+esc(n)+'</p><div class=row>'+qty(q,'change('+j+',')+'<button class=remove onclick="change('+j+',-99)">Quitar</button></div></div>').join('')+'<div class="row entry"><b>Subtotal estimado</b><b>'+total()+'</b></div><p class=mini>Domicilio y precios por confirmar con el local.</p><button class="cta wide" onclick="checkout()">Continuar</button><a class=wide href="#menu" onclick="d.close()">Seguir eligiendo</a>')}
-function checkout(){pop('Entrega y pago','<form id=details><label>Tu nombre<input required name=nombre maxlength=42></label><label>¿Cómo lo recibes?<select name=tipo onchange="address()"><option>Recoger en el local</option><option>Domicilio</option></select></label><div id=place><label>Barrio y dirección<input maxlength=120 name=dir></label></div><label>Forma de pago<select name=pago><option>Efectivo</option><option>Nequi</option></select></label><p class=mini>Si eliges Nequi, espera la confirmación del restaurante antes de pagar. Comparte el comprobante en el chat.</p><button class="cta wide">Revisar mensaje</button><button type=button class=wide onclick="bag()">Volver al pedido</button></form>');for(let k in form)$('details').elements[k].value=form[k];address();$('details').onsubmit=e=>{e.preventDefault();form=Object.fromEntries(new FormData(e.target));preview()}}
-function address(){let b=$('details').elements.tipo.selectedIndex;$('place').hidden=!b;$('details').elements.dir.required=!!b}
-function preview(){let msg=['Hola Manolete, soy '+form.nombre+'. ¿Me confirman disponibilidad y precio de este pedido?',...cart.map(x=>x.q+' × '+items[x.i][0]+(x.n?' ('+x.n+')':'')),form.tipo+(form.tipo==='Domicilio'?' · '+form.dir:''),'Pago por '+form.pago,'Subtotal de referencia '+total()+' COP, sin envío. ¿Cuál sería el total y el tiempo de entrega?'].join('\n');pop('Revisa tu mensaje','<p class="entry preview">'+esc(msg)+'</p><p class=mini>WhatsApp abrirá el mensaje para que lo envíes. El restaurante debe confirmar tu pedido.</p><a class="cta green wide" target=_blank rel=noopener href="https://wa.me/573164669253?text='+encodeURIComponent(msg)+'">Abrir WhatsApp</a><button class=wide onclick="checkout()">Editar datos</button>')}
-show(0);update()
+let snapshot=null, snapshotKey='';
+function checkout() {
+  if (!cart.length) return bag();
+  pop('Entrega y pago','<form id="details"><label>Tu nombre<input required name="nombre" maxlength="80"></label><label>¿Cómo lo recibes?<select name="tipo"><option>Recoger en el local</option><option>Domicilio</option></select></label><div id="place"><label>Dirección<input maxlength="160" name="dir"></label><label>Barrio<input maxlength="100" name="barrio"></label></div><label>Forma de pago<select name="pago"><option>Efectivo</option><option>Nequi</option></select></label><label>Observaciones generales<textarea name="obs" maxlength="400"></textarea></label><p class="mini">Para Nequi, espera la confirmación del restaurante antes de pagar y comparte el comprobante en el chat.</p><button class="cta wide">Revisar pedido</button><button type="button" class="wide" onclick="bag()">Volver al pedido</button></form>');
+  const f=$('details');
+  for(const k in form) if(f.elements[k]) f.elements[k].value=form[k];
+  function address(){const delivery=f.elements.tipo.value==='Domicilio';$('place').hidden=!delivery;f.elements.dir.required=delivery;f.elements.barrio.required=delivery;}
+  f.elements.tipo.onchange=address;address();
+  f.onsubmit=e=>{e.preventDefault();form=Object.fromEntries(new FormData(f));preview()};
+}
+function preview() {
+  try {
+    const key=JSON.stringify([cart,form]);
+    if (!snapshot || snapshotKey!==key) {
+      snapshot=window.ManoleteCheckout.makeOrder(cart,form,items);
+      snapshotKey=key;
+    }
+    pop('Finalizar pedido','<div id="checkout-root"></div>');
+    window.ManoleteCheckout.mount($('checkout-root'),{order:snapshot,catalog:items,onEdit:checkout});
+  } catch(e) {pop('Revisa el pedido','<p role="alert">'+esc(e.message)+'</p><button class="cta wide" onclick="checkout()">Volver</button>');}
+}
+async function recoverHandoff() {
+  if (!location.hash.startsWith('#pedido=')) return;
+  const hash=location.hash;
+  pop('Recuperar pedido','<p role="status">Recuperando pedido temporal…</p>');
+  try {
+    const order=await window.ManoleteCheckout.recover(hash,items);
+    if (!dialog.open || location.hash!==hash) return;
+    pop('Pedido recuperado','<p>Revisa el pedido antes de abrir WhatsApp.</p><button id="accept-recovery" class="cta wide">Usar este pedido</button><button id="cancel-recovery" class="wide">Conservar mi carrito</button>');
+    const clearHash=()=>history.replaceState(null,'',location.pathname+location.search);
+    $('cancel-recovery').onclick=()=>{clearHash();dialog.close();};
+    $('accept-recovery').onclick=()=>{
+      cart=order.lines.map(l=>({...l}));form={...order.details};snapshot=order;
+      snapshotKey=JSON.stringify([cart,form]);update();clearHash();preview();
+    };
+  } catch(e) {
+    if (!dialog.open) return;
+    pop('No se pudo recuperar el pedido','<p role="alert">'+esc(e.message)+'</p><button class="cta wide" id="clear-handoff">Cerrar</button>');
+    $('clear-handoff').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);dialog.close();};
+  }
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)show(Number(b.dataset.cat))});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pick(Number(b.dataset.pick))});
+$('menu-search').addEventListener('input',e=>{query=e.target.value.trim();show()});
+window.addEventListener('hashchange',recoverHandoff);
+show();update();recoverHandoff();
+
+dialog.addEventListener('close',()=>{window.ManoleteCheckout.unmount();if(location.hash.startsWith('#pedido=')) history.replaceState(null,'',location.pathname+location.search);});

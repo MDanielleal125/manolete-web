@@ -1,0 +1,28 @@
+.menu-photo{overflow:hidden;border-radius:18px;aspect-ratio:1.25;background:#24191a}
+.menu-photo img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .3s}
+.product:hover .menu-photo img{transform:scale(1.035)}
+.product{min-width:0}
+.product h3{line-height:1.03}
+.product p{line-height:1.45}
+#menu-search{max-width:420px;margin-top:20px}
+#menu-count{font-size:14px;color:#655d52;margin-bottom:16px}
+dialog .menu-photo{max-height:260px;aspect-ratio:1.6;margin:15px 0}
+@media(prefers-reduced-motion:reduce){.menu-photo img{transition:none}}
+
+/* Indicaciones del pedido */
+.custom-options{border:1px solid #dbcdb6;border-radius:14px;padding:12px;margin:16px 0}
+.custom-options legend{font-weight:700;padding:0 6px;color:#82111c}
+.custom-group{margin:12px 0}
+.custom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+.custom-grid .custom-check{display:flex;align-items:center;gap:8px;margin:0;padding:9px;border:1px solid #d8cebc;border-radius:9px;font:600 14px/1.3 Arial,sans-serif;cursor:pointer}
+.custom-check input[type=checkbox]{display:inline-block;flex:0 0 17px;width:17px;height:17px;margin:0;padding:0;accent-color:#c81020}
+.custom-check:has(input:checked){border-color:#c81020;background:#fff0ed;color:#82111c}
+@media(max-width:360px){.custom-grid{grid-template-columns:1fr}}
+
+/* Checkout multidispositivo */
+.checkout-panel .checkout-summary{padding-left:20px;max-height:230px;overflow:auto}
+.checkout-summary li{margin:8px 0}
+.checkout-summary small{display:block;color:#685d50}
+.checkout-qr{display:grid;place-items:center;background:white;border:1px solid #e0d0c5;border-radius:14px;padding:12px;margin:14px auto;max-width:292px}
+.checkout-qr svg{display:block;width:100%;height:auto;max-width:260px;stroke:none}
+.checkout-panel .wide{margin-top:12px}

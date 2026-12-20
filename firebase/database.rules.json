@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "drafts": {
+      "$token": {
+        ".read": "$token.matches(/^[A-Za-z0-9_-]{43}$/) && data.exists() && data.child('createdAt').val() <= now && data.child('createdAt').val() > now - 900000",
+        ".write": "$token.matches(/^[A-Za-z0-9_-]{43}$/) && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['version','createdAt','lines','iv','ciphertext'])",
+        "version": {
+          ".validate": "newData.val() === 1"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "iv": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{16}$/)"
+        },
+        "ciphertext": {
+          ".validate": "newData.isString() && newData.val().length >= 24 && newData.val().length <= 100000 && newData.val().matches(/^[A-Za-z0-9_-]+$/)"
+        },
+        "lines": {
+          ".validate": "newData.hasChild('0')",
+          "$line": {
+            ".validate": "$line.matches(/^(0|[1-9]|[1-4][0-9])$/) && newData.hasChildren(['id','opt','q']) && (((newData.child('id').val() === 0) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 1) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 2) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 3) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 4) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 5) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 6) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 7) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 8) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 9) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 10) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 11) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 12) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 13) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 14) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 15) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 16) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 17) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 18) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 19) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 20) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 21) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 22) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 23) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 24) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 25) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 26) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 27) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 28) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 29) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 30) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 31) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 32) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 33) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 34) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 35) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 36) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 37) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 38) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 39) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 40) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 41) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 42) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 43) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 44) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 45) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 46) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 47) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 2)) || ((newData.child('id').val() === 48) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 49) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 50) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 51) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)) || ((newData.child('id').val() === 52) && (newData.child('opt').val() >= 0) && (newData.child('opt').val() < 1)))",
+            "id": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0"
+            },
+            "opt": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0"
+            },
+            "q": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 20"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

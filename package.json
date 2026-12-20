@@ -5,6 +5,22 @@
   "scripts": {
     "dev": "node server.cjs",
     "start": "node server.cjs",
-    "check": "node --check src/app.js"
+    "check": "node --check src/app.js",
+    "build": "node build.cjs",
+    "rules": "node firebase/generate-rules.cjs",
+    "test": "node --test tests/core.test.mjs",
+    "test:browser": "playwright test",
+    "hosting:prepare": "npm run build && node prepare-hosting.cjs"
+  },
+  "dependencies": {
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
   }
 }

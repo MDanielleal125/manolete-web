@@ -1,0 +1,120 @@
+export const TTL_MS = 15 * 60 * 1000;
+export const MAX_LINES = 50;
+const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+export const variants = item => item.opts || [['Única', item.price]];
+export function normalizeLines(lines, catalog) {
+  if (!Array.isArray(lines) || !lines.length || lines.length > MAX_LINES) throw Error('El pedido debe tener entre 1 y 50 líneas.');
+  return lines.map(line => {
+    const {id, opt, q} = line;
+    const item = catalog[id];
+    if (!Number.isInteger(id) || !item || item.available === false || item.id !== id || !Number.isInteger(opt) || !variants(item)[opt] ||
+        !Number.isInteger(q) || q < 1 || q > 20 || (line.n && String(line.n).length > 400)) throw Error('Hay un producto o cantidad inválidos.');
+    return {id, opt, q, n:clean(line.n,400)};
+  });
+}
+export function makeOrder(lines, details, catalog, id = crypto.randomUUID(), date = new Date().toISOString()) {
+  lines = normalizeLines(lines,catalog);
+  const nombre = clean(details.nombre,80), tipo = details.tipo, pago = details.pago;
+  const dir = tipo === 'Domicilio' ? clean(details.dir,160) : '';
+  const barrio = tipo === 'Domicilio' ? clean(details.barrio,100) : '';
+  if (!nombre || !['Recoger en el local','Domicilio'].includes(tipo) || !['Efectivo','Nequi'].includes(pago) ||
+      (tipo === 'Domicilio' && (!dir || !barrio))) throw Error('Completa los datos de entrega y pago.');
+  const subtotal = lines.reduce((sum,l) => sum + variants(catalog[l.id])[l.opt][1] * l.q,0);
+  return {version:1,id,date,lines,subtotal,details:{nombre,tipo,pago,dir,barrio,obs:clean(details.obs,400)}};
+}
+export function validateOrder(order,catalog) {
+  if (!order || order.version !== 1 || !/^[0-9a-f-]{36}$/i.test(order.id) || !Number.isFinite(Date.parse(order.date))) throw Error('Pedido inválido.');
+  return makeOrder(order.lines,order.details,catalog,order.id,order.date);
+}
+export function reference(id) {
+  const hex=id.replaceAll('-','').slice(0,12).toUpperCase();
+  return 'MAN-'+hex.slice(0,4)+'-'+hex.slice(4,8)+'-'+hex.slice(8,12);
+}
+export const cop = n => '$' + n.toLocaleString('es-CO');
+export function message(order,catalog) {
+  const o = validateOrder(order,catalog), d = o.details;
+  return [
+    'Hola Manolete, quiero solicitar este pedido.',
+    'Referencia: ' + reference(o.id), 'Fecha: ' + new Date(o.date).toLocaleString('es-CO',{timeZone:'America/Bogota'}),
+    'Cliente: ' + d.nombre, 'Entrega: ' + d.tipo,
+    ...(d.tipo === 'Domicilio' ? ['Dirección: '+d.dir,'Barrio: '+d.barrio,'Domicilio: costo pendiente de confirmación'] : []),
+    'Productos:',
+    ...o.lines.map(l => {
+      const item=catalog[l.id], variant=variants(item)[l.opt][0];
+      return (item.cat==='Adicionales'?'Adicional: ':'')+l.q+' × '+item.name+(variant !== 'Única' ? ' ('+variant+')' : '')+(l.n ? ' · '+l.n : '');
+    }),
+    'Subtotal: '+cop(o.subtotal)+' COP', 'Pago: '+d.pago,
+    ...(d.obs ? ['Observaciones: '+d.obs] : []),
+    '¿Me confirman disponibilidad, total y tiempo de entrega?'
+  ].join('\n');
+}
+export function whatsapp(phone, text) {
+  if (!/^\d{8,15}$/.test(phone)) throw Error('Número de WhatsApp inválido.');
+  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(text);
+}
+export function b64(bytes) {
+  let s=''; for (const b of bytes) s+=String.fromCharCode(b);
+  return btoa(s).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+export function unb64(s) {
+  if (!/^[A-Za-z0-9_-]+$/.test(s)) throw Error('Token inválido.');
+  return Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')), c => c.charCodeAt(0));
+}
+export const randomSecret = () => b64(crypto.getRandomValues(new Uint8Array(32)));
+export function handoffUrl(page, token, key) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token) || !/^[A-Za-z0-9_-]{43}$/.test(key)) throw Error('Token inválido.');
+  const url=new URL(page); url.search=''; url.hash='pedido='+token+'.'+key; return url.href;
+}
+export function parseHandoff(hash) {
+  const m=/^#pedido=([A-Za-z0-9_-]{43})\.([A-Za-z0-9_-]{43})$/.exec(hash);
+  if (!m) throw Error('Enlace de pedido inválido.');
+  return {token:m[1],key:m[2]};
+}
+async function importKey(key) {
+  const bytes=unb64(key); if(bytes.length!==32) throw Error('Clave inválida.');
+  return crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt']);
+}
+export async function seal(order,catalog,token=randomSecret(),key=randomSecret()) {
+  const o=validateOrder(order,catalog), iv=crypto.getRandomValues(new Uint8Array(12));
+  const aad=new TextEncoder().encode(token);
+  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},await importKey(key),new TextEncoder().encode(JSON.stringify(o)));
+  return {token,key,record:{version:1,createdAt:{'.sv':'timestamp'},lines:o.lines.map(({id,opt,q})=>({id,opt,q})),iv:b64(iv),ciphertext:b64(new Uint8Array(encrypted))}};
+}
+export async function unseal(record,token,key,catalog) {
+  try {
+    const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(record.iv),additionalData:new TextEncoder().encode(token)},await importKey(key),unb64(record.ciphertext));
+    const order=validateOrder(JSON.parse(new TextDecoder().decode(bytes)),catalog);
+    if(JSON.stringify(order.lines.map(({id,opt,q})=>({id,opt,q})))!==JSON.stringify(record.lines)) throw Error();
+    return order;
+  } catch { throw Error('No se pudo verificar el pedido recuperado.'); }
+}
+export function databaseEndpoint(base,token) {
+  const url=new URL(base);
+  const local=['localhost','127.0.0.1'].includes(url.hostname);
+  const namespace=local ? url.searchParams.get('ns') : null;
+  if ((!local && (url.protocol!=='https:' || !/(^|\.)firebaseio\.com$|(^|\.)firebasedatabase\.app$/.test(url.hostname))) ||
+      (local && url.protocol!=='http:') || url.pathname!=='/' || url.username || url.password ||
+      (url.search && (!local || !/^demo-[a-z0-9-]+$/.test(namespace||'') || [...url.searchParams.keys()].some(k=>k!=='ns'))) ||
+      url.hash || !/^[A-Za-z0-9_-]{43}$/.test(token)) throw Error('Firebase no está configurado correctamente.');
+  return url.origin+'/drafts/'+token+'.json'+(namespace?'?ns='+encodeURIComponent(namespace):'');
+}
+export async function putDraft(base,draft,fetcher=fetch) {
+  const url=databaseEndpoint(base,draft.token);
+  // La regla de escritura permite únicamente crear; no requiere leer un token inexistente.
+  const response=await fetcher(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft.record)});
+  if(response.ok) return;
+  // Una respuesta perdida puede dejar el borrador creado. Solo se acepta el mismo cifrado.
+  const check=await fetcher(url);
+  if(check.ok) {
+    const r=await check.json();
+    if(r && r.ciphertext===draft.record.ciphertext && r.iv===draft.record.iv) return;
+  }
+  throw Error('No se pudo guardar el borrador en Firebase.');
+}
+export async function getDraft(base,token,key,catalog,fetcher=fetch) {
+  const response=await fetcher(databaseEndpoint(base,token),{cache:'no-store'});
+  if(!response.ok) throw Error('El enlace expiró o no está disponible.');
+  const record=await response.json();
+  if(!record || !Number.isFinite(record.createdAt) || Date.now()>=record.createdAt+TTL_MS) throw Error('El enlace expiró o no está disponible.');
+  return unseal(record,token,key,catalog);
+}
