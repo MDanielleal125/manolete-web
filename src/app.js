@@ -25,7 +25,7 @@ function show(k=category) {
   category=k;
   $('tabs').innerHTML=cats.map((n,i)=>'<button type="button" data-cat="'+i+'" class="'+(i===k?'on':'')+'" aria-pressed="'+(i===k)+'">'+esc(n)+'</button>').join('');
   const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  let found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k] || (window.ManoleteLayout?.isMobile() && query)) && norm(item.name+' '+item.desc).includes(norm(query)));
+  let found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k]) && norm(item.name+' '+item.desc).includes(norm(query)));
   found=window.ManoleteLayout?.filter(found) || found;
   window.ManoleteLayout?.apply();
   $('menu-count').textContent=found.length+' productos';
@@ -104,9 +104,9 @@ async function recoverHandoff() {
     $('clear-handoff').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);dialog.close();};
   }
 }
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){window.ManoleteLayout?.onCategory(Number(b.dataset.cat));show(Number(b.dataset.cat))}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){show(Number(b.dataset.cat))}});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pick(Number(b.dataset.pick))});
-$('menu-search').addEventListener('input',e=>{query=e.target.value.trim();if(window.ManoleteLayout?.isMobile()){window.ManoleteLayout.categoryChanged();show(0)}else show()});
+$('menu-search').addEventListener('input',e=>{query=e.target.value.trim();show()});
 window.addEventListener('hashchange',recoverHandoff);
 show();update();recoverHandoff();
 

@@ -4,6 +4,7 @@ const {PNG}=require('pngjs');
 test.beforeEach(async({page})=>{await page.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));});
 async function prepare(page,delivery=false){
   await page.goto('/');
+  if(await page.locator('.category-gallery').isVisible()) await page.click('[data-group="1"]');
   await page.locator('[data-pick="0"]').click();
   await page.getByLabel('Sin cebolla').check();
   await page.getByRole('button',{name:'Agregar al pedido'}).click();
