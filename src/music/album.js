@@ -1,8 +1,8 @@
 (() => {
   const root = document.getElementById('album');
   const player = window.ManoletePlayer;
-  if (!root || !player) return;
-  const tracks = (window.ManoleteMusic.tracks || []).filter(t => t.enabled !== false && typeof t.src === 'string' && t.src.trim());
+  if (!root) return;
+  const tracks = (window.ManoleteMusic.tracks || []).filter(t => t.enabled !== false && t.youtubeId);
   const main = document.getElementById('album-tracks');
   const bonus = document.getElementById('album-bonus');
   const bonusGroup = document.getElementById('album-bonus-group');
@@ -16,16 +16,10 @@
       '<label>Género<select id="album-genre"><option value="">Todos los géneros</option></select></label>' +
       '<label>Temática<select id="album-theme"><option value="">Todas las temáticas</option></select></label>' +
     '</div>' +
-    '<div class="album-filter-actions">' +
-      '<button type="button" id="album-play-selection" class="album-filter-play">Reproducir selección</button>' +
-      '<button type="button" id="album-shuffle" class="album-filter-shuffle">Aleatorio</button>' +
-    '</div>' +
-    '<p class="album-filter-note">* Clasificación provisional, pendiente de confirmar con los audios completos o las instrucciones musicales originales. Aleatorio mezcla la selección. La búsqueda filtra la lista visible.</p>';
+    '<p class="album-filter-note">Las canciones se abren en YouTube. Los géneros con asterisco son provisionales.</p>';
   status.before(controls);
   const genre = document.getElementById('album-genre');
   const theme = document.getElementById('album-theme');
-  const start = document.getElementById('album-play-selection');
-  const shuffle = document.getElementById('album-shuffle');
   const list = window.ManoleteMusic.youtubeList;
   function youtube(url, label) {
     const a = document.createElement('a');
@@ -34,8 +28,7 @@
     a.rel = 'noopener noreferrer';
     a.textContent = label;
     a.addEventListener('click', () => {
-      const state = player.getState();
-      if (state.playing) player.toggleTrack(state.index);
+      player?.pause();
     });
     return a;
   }
@@ -64,7 +57,6 @@
     options(theme, tracks.filter(t => !genre.value || t.genre === genre.value).map(t => t.theme), 'Todas las temáticas', selected);
   }
   updateThemes();
-  function selection() { return { genre: genre.value, theme: theme.value }; }
   tracks.forEach((track, index) => {
     const li = document.createElement('li');
     li.className = 'album-track';
@@ -86,35 +78,15 @@
     const description = document.createElement('p');
     description.textContent = track.description || '';
     copy.append(title, tags, description);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'album-play';
-    button.addEventListener('click', () => {
-      const state = player.getState();
-      if (state.index === index && state.playing) player.toggleTrack(index);
-      else player.playQueue({ ...selection(), shuffle: false, startIndex: index, singlePreview: track.preview });
-    });
     const actions = document.createElement('div');
     actions.className = 'track-actions';
     const link = youtube(url, 'YouTube ↗');
     link.setAttribute('aria-label', 'Escuchar completa en YouTube · ' + track.title);
-    actions.append(button, link);
+    actions.append(link);
     li.append(number, copy, actions);
     (track.bonus ? bonus : main).appendChild(li);
-    rows.push({ li, button, track, index });
+    rows.push({ li, track });
   });
-  function update() {
-    const state = player.getState();
-    rows.forEach(({ li, button, track, index }) => {
-      const playing = state.index === index && state.playing;
-      li.classList.toggle('is-playing', playing);
-      button.textContent = playing ? 'Pausar' : track.preview ? 'Adelanto · hasta 1 min' : 'Escuchar completa';
-      button.setAttribute('aria-label', (playing ? 'Pausar ' : track.preview ? 'Escuchar adelanto de ' : 'Escuchar completa ') + track.title);
-      button.setAttribute('aria-pressed', String(playing));
-    });
-    const mode = [state.genre, state.theme, state.shuffle ? 'Aleatorio' : 'En orden'].filter(Boolean).join(' · ');
-    status.textContent = state.message || (state.playing && tracks[state.index] ? 'Sonando · ' + tracks[state.index].title + ' · ' + mode : '');
-  }
   function filter() {
     const query = normalize(search.value.trim());
     let count = 0, bonusCount = 0;
@@ -127,14 +99,10 @@
     });
     bonusGroup.hidden = bonusCount === 0;
     empty.hidden = count !== 0;
-    start.disabled = shuffle.disabled = count === 0;
+
   }
   genre.addEventListener('change', () => { updateThemes(); filter(); });
   theme.addEventListener('change', filter);
   search.addEventListener('input', filter);
-  start.addEventListener('click', () => player.playQueue({ ...selection(), shuffle: false }));
-  shuffle.addEventListener('click', () => player.playQueue({ ...selection(), shuffle: true }));
-  window.addEventListener('manolete:trackchange', update);
-  update();
   filter();
 })();

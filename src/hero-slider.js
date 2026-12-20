@@ -1,12 +1,14 @@
 /* Carrusel de Manolete. Edita esta lista para agregar imágenes. */
 (() => {
-  const slides = [
+  const defaults = [
     { src: 'img/hero_section/edificio_manolete.webp', title: 'Los grandes antojos tienen', accent: 'nombre.', description: 'Hamburguesas, perros y papas locas. Arma tu pedido y confírmalo con nosotros por WhatsApp.', position: 'center 42%' },
     { src: 'img/hero_section/manolete-fondo-hamburguesa-cumpleaños.webp', title: 'Celebra en', accent: 'Manolete', description: 'Comparte tus cumpleaños y momentos especiales alrededor de una buena hamburguesa.', position: 'center center' },
     { src: 'img/hero_section/slider-perro.webp', title: 'Perros', accent: 'calientes', description: 'Un antojo con queso, tocineta y salsas para disfrutar a tu manera.', position: 'center center' },
     { src: 'img/hero_section/slider-papas-locas.webp', title: 'Papas', accent: 'locas', description: 'Papas doradas con complementos para compartir o disfrutar a tu ritmo.', position: 'center center' },
     { src: 'img/hero_section/slider-picada.webp', title: 'Una picada', accent: 'para compartir', description: 'Una combinación de carnes y acompañamientos para poner en el centro de la mesa.', position: 'center center' }
   ];
+  const season = window.ManoleteSeason;
+  const slides = defaults.map((slide, i) => ({...slide, ...season?.slides?.[i]}));
   const root = document.querySelector('.menu-slider');
   if (!root) return;
   const find = id => root.querySelector('#' + id);
@@ -19,12 +21,18 @@
   const description = find('slide-description');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  if (season) {
+    title.textContent = slides[0].title;
+    accent.textContent = slides[0].accent;
+    description.textContent = slides[0].description;
+    if (slides[0].src !== defaults[0].src) visuals.querySelector('img').src = slides[0].src;
+  }
   const images = [visuals.querySelector('.slider-image')];
   const loads = new Map();
   const failed = new Set();
   const duration = () => 5000;
   let current = 0, requested = 0, sequence = 0, elapsed = 0;
-  let paused = false, focused = false, visible = true, loading = false, transitionTimer;
+  let paused = Boolean(season && motion.matches), focused = false, visible = true, loading = false, transitionTimer;
   let lastTick = performance.now(), touchStart = null;
 
   slides.forEach((slide, index) => {

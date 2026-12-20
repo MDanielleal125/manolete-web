@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 156">
+ <defs>
+  <radialGradient id="ruby" cx=".3" cy=".24" r=".74"><stop stop-color="#ff9b82"/><stop offset=".28" stop-color="#d82a39"/><stop offset=".8" stop-color="#91071c"/><stop offset="1" stop-color="#580914"/></radialGradient>
+  <radialGradient id="gold" cx=".32" cy=".24" r=".74"><stop stop-color="#fffed1"/><stop offset=".45" stop-color="#f6c551"/><stop offset="1" stop-color="#995018"/></radialGradient>
+  <g id="ball"><path fill="#dfac51" d="M-6-26H6V-18H-6z"/><circle r="22" stroke="#ffda8577"/>
+   <path fill="none" stroke="#ffe5a8" stroke-width="1.4" d="M-21-6Q0 6 21-6M-21 6Q0 18 21 6M0 0v11m-10-12V9m20-10V9"/></g>
+  <path id="star" fill="#ffdd85" d="M0-16L3-4L13 0L3 4L0 16L-3 4L-13 0L-3-4Z"/>
+  <g id="pine" fill="none" stroke-linecap="round">
+   <path stroke="#153c28" stroke-width="3" d="M0 0Q39 12 90 3"/>
+   <path stroke="#196044" stroke-width="2" d="M0 0l26 18M7 2l29 17M14 4l32 16M23 5l31 14M30 6l31 11M39 7l30 9M46 7l30 6M55 7l32 3M6 2l27-12M15 4l28-13M23 6L51-9M30 7L60-8M39 7L67-6M49 7l27-11M56 7l28-9"/>
+   <path stroke="#6a9461" d="M8 3l30 11M19 5l32 10M33 6l28 8M51 7l27 4M17 5L38-6M27 6L47-4M35 7L59-5M48 7L70-3M61 6L79 0"/>
+  </g>
+ </defs>
+ <path stroke="#fbd887" d="M93 0V52M166 0V90M230 0V43M44 0V32"/>
+ <use xlink:href="#ball" transform="translate(93 64) scale(.74)" fill="url(#gold)"/>
+ <use xlink:href="#ball" transform="translate(166 110)" fill="url(#ruby)"/>
+ <use xlink:href="#star" transform="translate(230 56)"/>
+ <use xlink:href="#star" transform="translate(44 37) scale(.65)"/>
+ <use xlink:href="#pine" transform="translate(300 0) rotate(145) scale(1.4)"/>
+ <use xlink:href="#pine" transform="translate(300 0) rotate(119) scale(1.2)"/>
+ <use xlink:href="#pine" transform="translate(300 5) rotate(169) scale(1.6)"/>
+ <use xlink:href="#pine" transform="translate(215 9) rotate(161)"/>
+ <use xlink:href="#pine" transform="translate(176 0) rotate(177) scale(1.6)"/>
+ <use xlink:href="#pine" transform="translate(126 0) rotate(168)"/>
+</svg>

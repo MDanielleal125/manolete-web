@@ -1,18 +1,16 @@
 const {test,expect}=require('@playwright/test');
 
-test('el banner repite sus tres prioridades y permite avanzar',async({page})=>{
+test('el banner repite sus dos canciones y permite avanzar',async({page})=>{
   await page.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));
   await page.goto('/');
   const state=()=>page.evaluate(()=>window.ManoletePlayer.getState());
   const title=()=>page.locator('#music-track').textContent();
   await expect.poll(title).toBe("Vamos pa' Manolete");
-  expect((await state()).queueLength).toBe(3);
-  for(const expected of ['VIP en Manolete — V1','Dímelo, planchero',"Vamos pa' Manolete"]){
+  expect((await state()).queueLength).toBe(2);
+  for(const expected of ['VIP en Manolete — V1',"Vamos pa' Manolete"]){
     await page.locator('#music-next').click();
     await expect.poll(title).toBe(expected);
   }
-  await page.evaluate(()=>window.ManoletePlayer.playQueue({startIndex:0}));
-  expect((await state()).queueLength).toBe(22);
 });
 
 test('un error conserva la pista y reintentar reproduce el mismo MP3',async({page})=>{
@@ -34,11 +32,11 @@ test('un error conserva la pista y reintentar reproduce el mismo MP3',async({pag
   await page.evaluate(src=>window.ManoleteMusic.tracks[9].src=src,original);
   await page.click('#music-toggle');
   await expect.poll(()=>page.locator('audio').evaluate(a=>a.currentTime)).toBeGreaterThan(.2);
-  await page.click('#music-next');
-  await expect(page.locator('#music-track')).toHaveText('Dímelo, planchero');
-  await expect.poll(()=>page.locator('audio').evaluate(a=>a.currentTime)).toBeGreaterThan(.2);
   await page.locator('audio').evaluate(a=>a.currentTime=a.duration-.25);
   await expect(page.locator('#music-track')).toHaveText("Vamos pa' Manolete");
+  await expect.poll(()=>page.locator('audio').evaluate(a=>a.currentTime)).toBeGreaterThan(.2);
+  await page.locator('audio').evaluate(a=>a.currentTime=a.duration-.25);
+  await expect(page.locator('#music-track')).toHaveText('VIP en Manolete — V1');
 });
 test('navegación y tarjetas de la carta',async({page},info)=>{
   await page.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));

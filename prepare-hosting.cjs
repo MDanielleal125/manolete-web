@@ -6,11 +6,12 @@ fs.rmSync(out,{recursive:true,force:true});
 fs.mkdirSync(out,{recursive:true});
 const catalog={window:{}};
 require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'src/music/playlist.js'),'utf8'),catalog);
-const music=new Set(catalog.window.ManoleteMusic.tracks.map(track=>track.src));
+const music=new Set(catalog.window.ManoleteMusic.tracks.filter(t=>t.enabled!==false && t.src).map(t=>t.src));
+if(music.size!==2)throw Error('El banner debe incluir exactamente dos MP3');
 for(const src of music)if(!fs.existsSync(path.join(root,src)))throw Error('Falta '+src);
 function include(source){
  const rel=path.relative(root,source).split(path.sep).join('/');
- if(/^assets\/(music|music-web|album-web)\//.test(rel) && /\.mp3$/i.test(rel))return music.has(rel);
+ if(/\.mp3$/i.test(rel))return music.has(rel);
  if((rel.startsWith('img/hero_section/') || rel==='img/album/manolete-20-anos.png') && rel.endsWith('.png') &&
     fs.existsSync(source.slice(0,-4)+'.webp')) return false;
  return true;

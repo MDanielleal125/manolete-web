@@ -38,9 +38,9 @@ La carta y el carrito son los mismos en todos los tamaños de pantalla. En el ce
 
 ## Manolete, 20 años, mil historias
 
-El [álbum de Daniel Leal](https://www.youtube.com/playlist?list=PLcDLZNOyNSrI) reúne 22 canciones sobre Don Manuel, su familia, el equipo y los clientes del restaurante. Se puede buscar por título, filtrar por género o temática y escuchar una selección en orden o de forma aleatoria.
+El [álbum de Manolete](https://www.youtube.com/playlist?list=PLcDLZNOyNSrI) reúne 22 canciones sobre Don Manuel, su familia, el equipo y los clientes del restaurante. Se puede buscar por título y filtrar por género o temática.
 
-El reproductor de portada alterna tres canciones completas. Las otras 19 tienen adelantos de hasta un minuto. Cada título abre su video dentro de la playlist de YouTube. Los [enlaces individuales](docs/youtube-manolete.md) funcionan sin una clave de API.
+El reproductor de portada repite Vamos pa’ Manolete y VIP en Manolete V1. Las 22 canciones del álbum se escuchan en YouTube. Cada título abre su video dentro de la playlist de YouTube. Los [enlaces individuales](docs/youtube-manolete.md) funcionan sin una clave de API.
 
 ## Arquitectura
 
@@ -100,10 +100,10 @@ La carta utiliza imágenes WebP, miniaturas adaptadas al ancho de pantalla y car
 | Carpeta | Contenido |
 | --- | --- |
 | `assets/music/` | Grabaciones originales conservadas en el repositorio |
-| `assets/music-web/` | Versiones comprimidas, de las cuales se publican las tres canciones de portada |
-| `assets/album-web/` | Los 19 adelantos del álbum |
+| `assets/music-web/` | Versiones comprimidas, de las cuales se publican las dos canciones de portada |
+| `assets/album-web/` | Adelantos archivados, excluidos de la publicación |
 
-Los MP3 seleccionados para la publicación suman aproximadamente **15 MB**. La transferencia por visita depende de las canciones que se reproduzcan y de la caché del navegador.
+Los MP3 seleccionados para la publicación suman aproximadamente **3,38 MB**. La transferencia por visita depende de las canciones que se reproduzcan y de la caché del navegador.
 
 ### Pruebas
 
@@ -125,3 +125,11 @@ firebase deploy --only hosting --project TU_PROJECT_ID
 ```
 
 El primer comando genera `hosting-public/`. El segundo publica únicamente el sitio. Si utilizas borradores temporales y cambias el catálogo, ejecuta `npm run rules` y revisa las reglas generadas antes de desplegarlas por separado. Mantén las credenciales administrativas fuera del repositorio.
+
+## Temporadas
+
+La edición «Diciembre sabe a Manolete» se controla desde [season-config.js](src/seasons/season-config.js). Usa `active: 'diciembre'` para activarla y `active: null` para recuperar el diseño habitual. El cambio se aplica al recargar la página. Para llevarlo al sitio público, vuelve a preparar y desplegar Hosting.
+
+Para agregar otra temporada, añade una entrada a `themes` y selecciona su clave en `active`. Define la paleta, las decoraciones y los textos de las diapositivas en el orden del carrusel. Cada diapositiva hereda los campos que no se cambian. El campo opcional `album` agrega un enlace a un video de la playlist. Si lo omites, el álbum habitual sigue disponible.
+
+Los mensajes `bag` y `review` se muestran en el navegador. No se incluyen en el pedido ni en el QR. El botón de pausa del carrusel también detiene las decoraciones. Con movimiento reducido, el carrusel comienza en pausa y se desactivan las animaciones del tema.
