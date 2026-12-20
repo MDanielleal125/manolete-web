@@ -11,15 +11,16 @@
   const failed = new Set();
   let current = -1, generation = 0, genre = '', theme = '', shuffle = Boolean(config.shuffle);
   let queue = [], position = -1, bannerMode = true;
+  let userPaused = false, unlockNeeded = false;
 
   const volume = Number(config.volume);
   audio.volume = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 0.32;
 
   function getState() {
-    return { index: current, playing: !audio.paused, message: status.textContent, genre, theme, shuffle, queueLength: queue.length };
+    return { index: current, playing: !audio.paused && !audio.muted, message: status.textContent, genre, theme, shuffle, queueLength: queue.length };
   }
   function render() {
-    const playing = !audio.paused;
+    const playing = !audio.paused && !audio.muted;
     button.setAttribute('aria-pressed', String(playing));
     button.title = playing ? 'Pausar música' : 'Activar música';
     label.textContent = playing ? 'Pausar música' : 'Activar música';
@@ -68,19 +69,63 @@
     }
     select(index, true);
   }
+  let entryDialog = null;
+  function showMusicEntry() {
+    try { if (sessionStorage.getItem('manolete-silent') === '1') return; } catch {}
+    if (entryDialog && entryDialog.isConnected) return;
+    const dialog = document.createElement('dialog');
+    entryDialog = dialog;
+    dialog.className = 'music-entry';
+    dialog.setAttribute('aria-label', 'Bienvenida a Manolete');
+    dialog.innerHTML = '<h2>Bienvenido a Manolete</h2><p>Disfruta nuestra carta con la música del barrio.</p><button type="button" class="cta" data-sound>Entrar con música</button><button type="button" data-silent>Entrar sin música</button>';
+    const close = () => { dialog.close(); dialog.remove(); entryDialog = null; };
+    dialog.querySelector('[data-sound]').addEventListener('click', () => {
+      userPaused = false; unlockNeeded = false; audio.muted = false;
+      try { audio.currentTime = 0; } catch {}
+      play(generation);
+      close();
+    });
+    const silent = () => {
+      userPaused = true; unlockNeeded = false; audio.pause(); audio.muted = false;
+      try { sessionStorage.setItem('manolete-silent','1'); } catch {}
+      close(); render();
+    };
+    dialog.querySelector('[data-silent]').addEventListener('click', silent);
+    dialog.addEventListener('cancel', e => { e.preventDefault(); silent(); });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   function play(token) {
     const attempt = audio.play();
     if (!attempt) return;
     attempt.catch(error => {
       if (token !== generation || error.name === 'AbortError') return;
       if (error.name === 'NotAllowedError') {
-        status.textContent = 'El navegador bloqueó el audio automático. Pulsa Activar música.';
+        unlockNeeded = true;
+        audio.muted = true;
+        audio.pause();
+        if (config.autoplay !== false && !userPaused) showMusicEntry();
+        status.textContent = '';
+        render();
       } else {
         failure(token);
       }
-      render();
     });
   }
+  function unlockMusic(event) {
+    if (entryDialog && entryDialog.isConnected) return;
+    if (event.type === 'pointerdown' && event.pointerType !== 'mouse') return;
+    if (!event.isTrusted || userPaused || !unlockNeeded || config.autoplay === false) return;
+    if (event.target && event.target.closest && event.target.closest('#music-toggle')) return;
+    unlockNeeded = false;
+    audio.muted = false;
+    if (current >= 0) {
+      try { audio.currentTime = 0; } catch {}
+      play(generation);
+    }
+  }
+  ['pointerdown','touchend','keydown','click'].forEach(type =>
+    document.addEventListener(type, unlockMusic, {capture:true, passive:true}));
   function select(index, shouldPlay) {
     if (index < 0 || index >= tracks.length) return;
     const token = ++generation;
@@ -101,6 +146,9 @@
     const start = Number.isInteger(options.startIndex) ? options.startIndex : -1;
     if (!tracks.some(t => (!requestedGenre || t.genre === requestedGenre) && (!requestedTheme || t.theme === requestedTheme))) return;
     if (start >= 0 && (!tracks[start] || (requestedGenre && tracks[start].genre !== requestedGenre) || (requestedTheme && tracks[start].theme !== requestedTheme))) return;
+    userPaused = false;
+    unlockNeeded = false;
+    audio.muted = false;
     bannerMode = false;
     genre = requestedGenre;
     theme = requestedTheme;
@@ -113,11 +161,14 @@
   function toggleTrack(index) {
     if (!Number.isInteger(index) || index < 0 || index >= tracks.length) return;
     status.textContent = '';
-    if (index === current && !audio.paused) {
+    if (index === current && !audio.paused && !audio.muted) {
+      userPaused = true;
       audio.pause();
     } else if (index === current && !failed.has(index)) {
+      userPaused = false; unlockNeeded = false; audio.muted = false;
       play(generation);
     } else {
+      userPaused = false; unlockNeeded = false; audio.muted = false;
       failed.delete(index);
       if (!queue.includes(index)) { genre = ''; theme = ''; makeQueue(index); }
       select(index, true);
@@ -126,7 +177,10 @@
   }
   button.addEventListener('click', () => {
     status.textContent = '';
-    if (!audio.paused) { audio.pause(); return; }
+    if (!audio.paused && !audio.muted) { userPaused = true; audio.pause(); return; }
+    userPaused = false;
+    unlockNeeded = false;
+    audio.muted = false;
     if (!tracks.length) return;
     if (current < 0 || failed.has(current)) {
       failed.clear();
