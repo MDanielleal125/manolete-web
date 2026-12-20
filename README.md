@@ -1,95 +1,127 @@
-# Manolete Web
+<p align="center">
+  <img src="img/brand_mark/Logo_Manolete.png" width="104" alt="Comidas Rápidas Manolete">
+</p>
 
-Sitio comercial de Comidas Rápidas Manolete, en Piedecuesta, Santander. Presenta el restaurante, permite explorar su carta y preparar pedidos para enviarlos por WhatsApp. También incluye un espacio para escuchar el álbum de Daniel Leal.
+<h1 align="center">Manolete Web</h1>
 
-El proyecto está pensado para funcionar como sitio estático. El checkout prepara un resumen del pedido y el restaurante confirma la disponibilidad, el precio final y el domicilio.
+<p align="center">Carta digital y pedidos por WhatsApp para Comidas Rápidas Manolete<br>Piedecuesta, Santander, Colombia</p>
 
-## Funcionalidades
+<p align="center">
+  <a href="https://manolete-web.web.app/"><strong>Visitar el sitio</strong></a> ·
+  <a href="https://manolete-web.web.app/#menu">Explorar la carta</a> ·
+  <a href="https://manolete-web.web.app/#album-canciones">Escuchar el álbum</a>
+</p>
 
-- Banner adaptable con carrusel y carga progresiva de imágenes.
-- Carta por categorías, búsqueda, precios, variantes y personalizaciones.
-- Carrito persistente en el navegador y cálculo del subtotal.
-- Pedidos por Click to Chat, con QR directo o QR temporal mediante Firebase.
-- Reproductor de 22 canciones, selección por género y reproducción aleatoria.
-- Diseño adaptable a computadores, tabletas y celulares.
+Manolete Web permite elegir productos, personalizar cada porción y preparar un pedido para enviarlo al restaurante por WhatsApp. Quien empieza en el computador puede escanear un código QR y continuar desde el celular sin iniciar sesión en WhatsApp Web.
 
-## Tecnologías
+La carta y el carrito son los mismos en todos los tamaños de pantalla. En el celular, las tarjetas de categorías y los filtros ayudan a encontrar un producto con pocos toques. En el computador, la carta muestra las fotos, los ingredientes y los precios lado a lado.
 
-| Tecnología | Uso |
+<table>
+  <tr>
+    <th width="31%">Carta en el celular</th>
+    <th width="69%">Catálogo en el computador</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/carta-celular.png" width="100%" alt="Navegación móvil y tarjetas de categorías de la carta"></td>
+    <td valign="top"><img src="docs/screenshots/desktop-after.png" width="100%" alt="Carta de escritorio con buscador, categorías y hamburguesas"></td>
+  </tr>
+</table>
+
+## Cómo se hace un pedido
+
+1. **Elegir.** El cliente busca por nombre o ingrediente, selecciona una presentación y añade indicaciones para la cocina. Puede pedir dos hamburguesas iguales y quitarle la cebolla solo a una.
+2. **Revisar.** El carrito muestra las cantidades y el subtotal en pesos colombianos. Se guarda en el navegador para que el cliente pueda volver a la página sin perder la selección.
+3. **Completar los datos.** El cliente indica si va a recoger el pedido o necesita domicilio, elige efectivo o Nequi y añade observaciones. Para domicilios también se solicitan dirección y barrio.
+4. **Enviar.** En el celular se abre WhatsApp con el mensaje preparado. En el computador se puede escanear el QR, copiar el mensaje o abrir WhatsApp Web.
+
+**El restaurante confirma el pedido en el chat.** Abrir WhatsApp o escanear el QR deja el mensaje listo para que el cliente lo envíe. Manolete verifica disponibilidad, costo del domicilio, total y tiempo de entrega. La web no procesa pagos ni está conectada al inventario, la caja o la cocina.
+
+## Manolete, 20 años, mil historias
+
+El [álbum de Daniel Leal](https://www.youtube.com/playlist?list=PLcDLZNOyNSrI) reúne 22 canciones sobre Don Manuel, su familia, el equipo y los clientes del restaurante. Se puede buscar por título, filtrar por género o temática y escuchar una selección en orden o de forma aleatoria.
+
+El reproductor de portada alterna tres canciones completas. Las otras 19 tienen adelantos de hasta un minuto. Cada título abre su video dentro de la playlist de YouTube. Los [enlaces individuales](docs/youtube-manolete.md) funcionan sin una clave de API.
+
+## Arquitectura
+
+El sitio se publica como archivos estáticos. La carta, el carrito y el reproductor funcionan en el navegador. React se utiliza en la interfaz de finalización del pedido.
+
+| Componente | Tecnología y responsabilidad |
 | --- | --- |
-| HTML, CSS y JavaScript | Estructura, estilos e interacción |
-| React y qrcode.react | Interfaz del QR de checkout |
-| esbuild | Compilación del componente de checkout |
-| Firebase Hosting | Publicación de archivos estáticos |
-| Firebase Realtime Database | Borradores cifrados para continuar pedidos desde otro dispositivo |
-| Node.js | Desarrollo, compilación y pruebas |
-| Playwright y Node Test Runner | Pruebas de navegador y pruebas unitarias |
+| Interfaz y catálogo | HTML, CSS y JavaScript para la navegación, los filtros y la personalización |
+| Carrito | `localStorage` para conservar la selección en el mismo navegador |
+| Finalización del pedido | React y `qrcode.react` para el resumen y el QR, con esbuild para compilar el módulo |
+| Alojamiento | Firebase Hosting para servir el sitio, las imágenes y el audio |
+| Borradores temporales | Firebase Realtime Database y Web Crypto en el modo opcional de recuperación |
+| Desarrollo y pruebas | Node.js, su ejecutor de pruebas integrado y Playwright |
 
-## Requisitos
+### Dos formas de continuar desde el celular
 
-Node.js 22 o superior y npm. Para publicar en Firebase se necesita acceso al proyecto correspondiente y Firebase CLI.
+La [configuración del pedido](src/checkout/config.js) permite elegir entre dos modalidades.
+
+- **`direct` · Predeterminada.** El QR contiene el enlace de WhatsApp con el mensaje completo. Funciona sin una base de datos. Cualquier persona que vea el código puede leer los datos del pedido.
+- **`firebase` · Opcional.** El QR abre un enlace privado para recuperar el borrador. Las reglas de Realtime Database bloquean la lectura después de 15 minutos. La limpieza de los registros vencidos se gestiona por separado.
+
+Consulta la [guía de configuración y seguridad](CHECKOUT.md) antes de habilitar los borradores temporales.
 
 ## Desarrollo local
 
-```powershell
+Usa Node.js 22 o superior, npm y Git. Para probar el flujo directo basta con clonar el repositorio e instalar las dependencias.
+
+```sh
+git clone https://github.com/MDanielleal125/manolete-web.git
+cd manolete-web
 npm ci
 npm run build
 npm run dev
 ```
 
-Abre http://localhost:3000. El servidor local se utiliza para desarrollo.
+Abre [localhost:3000](http://localhost:3000). Si modificas el código del módulo de finalización del pedido, vuelve a ejecutar `npm run build`.
 
-## Estructura
+> Para hacer una prueba sin contactar al restaurante, usa datos ficticios y detente antes de enviar el mensaje en WhatsApp.
 
-```text
-index.html               Página principal
-src/                     Interfaz, carta, reproductor y checkout
-src/menu-data.js         Catálogo y precios
-src/music/playlist.js    Álbum y orden de reproducción
-src/checkout/config.js   Configuración pública del checkout
-img/                     Imágenes de marca y productos
-assets/music/            Audios originales
-assets/music-web/        Versiones comprimidas para la web
-firebase/                Reglas y utilidades de Realtime Database
-tests/                   Pruebas unitarias y de navegador
-prepare-hosting.cjs      Preparación de archivos para publicar
-```
+## Guía de mantenimiento
 
-## Publicación
+| Para cambiar | Archivo o carpeta |
+| --- | --- |
+| Productos, precios, variantes y disponibilidad | [src/menu-data.js](src/menu-data.js) |
+| Opciones de ingredientes e indicaciones | [src/menu-customizations.js](src/menu-customizations.js) |
+| Carrito, cantidades y formulario de entrega | [src/app.js](src/app.js) |
+| Navegación y tarjetas móviles | [src/adaptive-mobile.js](src/adaptive-mobile.js) y [src/adaptive-mobile.css](src/adaptive-mobile.css) |
+| Imágenes y textos del carrusel | [src/hero-slider.js](src/hero-slider.js) |
+| Canciones, géneros, videos y orden de portada | [src/music/playlist.js](src/music/playlist.js) |
+| Número de WhatsApp y modalidad del QR | [src/checkout/config.js](src/checkout/config.js) |
+| Archivos que se publican | [prepare-hosting.cjs](prepare-hosting.cjs) |
 
-Configura el identificador del proyecto Firebase y la URL de Realtime Database según la guía [CHECKOUT.md](CHECKOUT.md). Las credenciales privadas nunca deben guardarse en el repositorio.
+### Imágenes y audio
 
-```powershell
-npm run hosting:prepare
-firebase deploy --only hosting --project TU_PROJECT_ID
-```
+La carta utiliza imágenes WebP, miniaturas adaptadas al ancho de pantalla y carga diferida. El reproductor solicita una pista a la vez. El proceso de publicación incluye únicamente los MP3 referenciados en la lista de reproducción.
 
-La preparación genera `hosting-public/` con los archivos públicos necesarios. Si cambian las reglas de la base de datos, revísalas antes de ejecutar un despliegue con `--only database`, ya que reemplaza las reglas existentes.
+| Carpeta | Contenido |
+| --- | --- |
+| `assets/music/` | Grabaciones originales conservadas en el repositorio |
+| `assets/music-web/` | Versiones comprimidas, de las cuales se publican las tres canciones de portada |
+| `assets/album-web/` | Los 19 adelantos del álbum |
 
-## Recursos multimedia
+Los MP3 seleccionados para la publicación suman aproximadamente **15 MB**. La transferencia por visita depende de las canciones que se reproduzcan y de la caché del navegador.
 
-El reproductor solicita una canción a la vez. Las versiones web usan MP3 a 96 kbps y los originales se conservan en el repositorio. El banner y la portada del álbum utilizan WebP. La carta carga sus imágenes de forma diferida.
+### Pruebas
 
-La preparación para Hosting excluye los originales multimedia que tienen una versión optimizada. Los recursos WebP y MP3 reciben una caché de un día en Firebase Hosting. Si sustituyes un archivo manteniendo su nombre, puede permanecer en caché hasta que expire.
-
-## Pruebas
-
-```powershell
+```sh
 npm test
 npx playwright install chromium webkit
 npm run test:browser
 ```
 
-Las pruebas del checkout con el emulador de Firebase y las instrucciones de seguridad están en [CHECKOUT.md](CHECKOUT.md).
+Las pruebas unitarias cubren el cálculo de subtotales, la validación del pedido y la recuperación de borradores. Las pruebas de navegador comprueban la carta, el carrito, los códigos QR, los enlaces del álbum y la recuperación frente a errores de audio en escritorio y dispositivos móviles emulados.
 
-## Alcance
+### Publicación en Firebase
 
-La página no confirma pedidos ni procesa pagos automáticamente. El cliente envía el mensaje desde WhatsApp y el restaurante verifica el pedido. La integración con el POS, cocina y caja queda prevista para una etapa posterior.
+Con Firebase CLI instalada y acceso al proyecto de destino, sustituye `TU_PROJECT_ID` por su identificador.
 
-## Música en un servidor independiente
+```sh
+npm run hosting:prepare
+firebase deploy --only hosting --project TU_PROJECT_ID
+```
 
-El banner repite Vamos pa' Manolete, VIP en Manolete V1 y Dímelo, planchero. Desde el álbum se puede escuchar la selección completa. Siguiente en el banner vuelve al ciclo de tres temas. Un fallo de carga deja la pista seleccionada y permite reintentar.
-
-Para servir los MP3 desde otro dominio, copia los archivos de assets/music-web al directorio público de audio conservando los nombres. Usa HTTPS, audio/mpeg y respuestas parciales HTTP 206. Configura audioBaseUrl en src/music/playlist.js con la URL de ese directorio, por ejemplo https://audio.example.com/album/. Evita incluir claves privadas. Una cadena vacía vuelve al alojamiento local.
-
-Antes de publicar, ejecuta npm run dev y verifica en la pestaña Red que las canciones lleguen desde el nuevo dominio. Al preparar Hosting, las copias locales siguen disponibles para volver a la configuración anterior. La página consume transferencia del servidor que entrega cada MP3.
+El primer comando genera `hosting-public/`. El segundo publica únicamente el sitio. Si utilizas borradores temporales y cambias el catálogo, ejecuta `npm run rules` y revisa las reglas generadas antes de desplegarlas por separado. Mantén las credenciales administrativas fuera del repositorio.
