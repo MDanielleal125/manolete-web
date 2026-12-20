@@ -27,6 +27,15 @@
             "value": "no-cache"
           }
         ]
+      },
+      {
+        "source": "**/*.@(webp|mp3)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
       }
     ]
   }

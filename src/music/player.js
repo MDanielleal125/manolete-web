@@ -8,6 +8,7 @@
   const label = button.querySelector('.music-label');
   const trackLabel = document.getElementById('music-track');
   const status = document.getElementById('music-status');
+  let singlePreview = false;
   const failed = new Set();
   let current = -1, generation = 0, genre = '', theme = '', shuffle = Boolean(config.shuffle);
   let queue = [], position = -1, bannerMode = true;
@@ -23,9 +24,9 @@
     const playing = !audio.paused && !audio.muted;
     button.setAttribute('aria-pressed', String(playing));
     button.title = playing ? 'Pausar música' : 'Activar música';
-    label.textContent = playing ? 'Pausar música' : 'Activar música';
+    label.textContent = failed.has(current) ? 'Reintentar' : playing ? 'Pausar música' : 'Activar música';
     trackLabel.textContent = current >= 0 ? (tracks[current].title || 'Canción ' + (current + 1)) : '';
-    next.hidden = queue.length < 2;
+    next.hidden = bannerMode && queue.length < 2;
     window.dispatchEvent(new CustomEvent('manolete:trackchange', { detail: getState() }));
   }
   function makeQueue(preferred = -1, avoid = -1) {
@@ -45,29 +46,22 @@
       const priority = (config.bannerPriority || [])
         .map(title => queue.find(index => tracks[index].title === title))
         .filter(index => index !== undefined);
-      queue = [...new Set([...priority, ...queue])];
+      // El banner repite sus canciones prioritarias. El álbum conserva la lista completa.
+      if (priority.length) queue = [...new Set(priority)];
     }
     position = preferred >= 0 ? queue.indexOf(preferred) : -1;
   }
   function nextIndex() {
-    for (let step = 0; step < queue.length; step++) {
-      if (position + 1 >= queue.length) makeQueue(-1, current);
-      if (!queue.length) return -1;
-      const index = queue[++position];
-      if (!failed.has(index)) return index;
-    }
-    return -1;
+    if (position + 1 >= queue.length) makeQueue(-1, current);
+    return queue.length ? queue[++position] : -1;
   }
   function failure(token) {
     if (token !== generation || current < 0 || failed.has(current)) return;
     failed.add(current);
-    const index = nextIndex();
-    if (index < 0) {
-      status.textContent = 'No se pudieron reproducir las canciones de esta selección. Revisa sus rutas.';
-      render();
-      return;
-    }
-    select(index, true);
+    audio.pause();
+    unlockNeeded = false;
+    status.textContent = 'No se pudo cargar esta canción. Reintenta o elige Siguiente.';
+    render();
   }
   let entryDialog = null;
   function showMusicEntry() {
@@ -116,7 +110,7 @@
     if (entryDialog && entryDialog.isConnected) return;
     if (event.type === 'pointerdown' && event.pointerType !== 'mouse') return;
     if (!event.isTrusted || userPaused || !unlockNeeded || config.autoplay === false) return;
-    if (event.target && event.target.closest && event.target.closest('#music-toggle')) return;
+    if (event.target && event.target.closest && event.target.closest('.music-player, #album')) return;
     unlockNeeded = false;
     audio.muted = false;
     if (current >= 0) {
@@ -132,7 +126,14 @@
     current = index;
     position = queue.indexOf(index);
     status.textContent = '';
-    audio.src = tracks[index].src;
+    failed.clear();
+    audio.pause();
+    audio.muted = false;
+    const src = tracks[index].src;
+    const base = config.audioBaseUrl?.trim();
+    audio.src = base && src.startsWith('assets/music-web/')
+      ? new URL(encodeURIComponent(src.split('/').pop()), base.replace(/\/?$/, '/')).href
+      : new URL(src, document.baseURI).href;
     render();
     if (shouldPlay) play(token);
   }
@@ -149,6 +150,7 @@
     userPaused = false;
     unlockNeeded = false;
     audio.muted = false;
+    singlePreview = Boolean(options.singlePreview);
     bannerMode = false;
     genre = requestedGenre;
     theme = requestedTheme;
@@ -170,7 +172,9 @@
     } else {
       userPaused = false; unlockNeeded = false; audio.muted = false;
       failed.delete(index);
-      if (!queue.includes(index)) { genre = ''; theme = ''; makeQueue(index); }
+      if (!queue.includes(index)) {
+        bannerMode = false; genre = ''; theme = ''; shuffle = false; makeQueue(index);
+      }
       select(index, true);
     }
     render();
@@ -189,11 +193,32 @@
       play(generation);
     }
   });
-  next.addEventListener('click', advance);
+  next.addEventListener('click', () => {
+    userPaused = unlockNeeded = false;
+    if (!bannerMode) {
+      singlePreview = false;
+      bannerMode = true;
+      genre = theme = '';
+      shuffle = false;
+      makeQueue(current);
+    }
+    advance();
+  });
   audio.addEventListener('play', () => { status.textContent = ''; render(); });
   audio.addEventListener('pause', render);
-  audio.addEventListener('ended', advance);
-  audio.addEventListener('error', () => failure(generation));
+  audio.addEventListener('ended', () => {
+    if (singlePreview && audio.ended) {
+      status.textContent = 'Fin del adelanto. Escucha la canción completa en YouTube.';
+      render();
+      return;
+    }
+    if (audio.ended && !audio.error && !userPaused && !failed.has(current)
+        && audio.currentTime > 0 && audio.currentSrc === audio.src) advance();
+  });
+  audio.addEventListener('error', () => {
+    // Una carga cancelada al cambiar de pista puede emitir eventos tardíos.
+    if (audio.error && audio.error.code !== 1 && (!audio.currentSrc || audio.currentSrc === audio.src)) failure(generation);
+  });
   window.ManoletePlayer = { getState, toggleTrack, playQueue };
   if (!tracks.length) {
     button.disabled = true;
@@ -202,5 +227,6 @@
     return;
   }
   makeQueue();
-  select(nextIndex(), config.autoplay !== false);
+  try { userPaused = sessionStorage.getItem('manolete-silent') === '1'; } catch {}
+  select(nextIndex(), config.autoplay !== false && !userPaused);
 })();

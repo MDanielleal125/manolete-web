@@ -8,7 +8,7 @@
 .brand img { display: block; width: 62px; height: 62px; object-fit: contain; }
 footer .brand img { width: 74px; height: 74px; }
 .hero .building {
-  background: url("../img/hero_section/edificio_manolete.png") center center / contain no-repeat;
+  background: url("../img/hero_section/edificio_manolete.webp") center center / contain no-repeat;
   mask-image: none;
   aspect-ratio: auto;
   width: 52%;
@@ -142,7 +142,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   content: "";
   position: absolute;
   inset: 14px 0;
-  background: url("../img/hero_section/edificio_manolete.png") center / contain no-repeat;
+  background: url("../img/hero_section/edificio_manolete.webp") center / contain no-repeat;
 }
 .hero .building::after {
   content: "";
@@ -228,7 +228,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   max-height: none;
   margin: 0;
   border-radius: 0;
-  background: url("../img/hero_section/edificio_manolete.png") right center / contain no-repeat;
+  background: url("../img/hero_section/edificio_manolete.webp") right center / contain no-repeat;
   z-index: 0;
   overflow: hidden;
   mask-image: none;
@@ -319,7 +319,7 @@ header .brand img { width: 66px; height: 66px; }
   margin: 0;
   border-radius: 0;
   transform: none;
-  background: url("../img/hero_section/edificio_manolete.png") center 42% / cover no-repeat;
+  background: url("../img/hero_section/edificio_manolete.webp") center 42% / cover no-repeat;
   -webkit-mask-image: none;
   mask-image: none;
   z-index: 0;

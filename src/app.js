@@ -1,3 +1,4 @@
+window.ManoleteImageWidths = {"1-1.webp": 414, "1-2.webp": 414, "1-3.webp": 414, "1-4.webp": 414, "1-5.webp": 414, "1-6.webp": 414, "1-7.webp": 414, "1-8.webp": 414, "1-9.webp": 414, "2-1.webp": 414, "2-2.webp": 414, "2-3.webp": 414, "2-4.webp": 414, "2-5.webp": 414, "2-6.webp": 414, "2-7.webp": 414, "2-8.webp": 414, "2-9.webp": 414, "3-1.webp": 414, "3-2.webp": 414, "3-3.webp": 414, "3-4.webp": 414, "3-5.webp": 414, "3-6.webp": 414, "3-7.webp": 414, "3-8.webp": 414, "3-9.webp": 414, "4-1.webp": 417, "4-2.webp": 417, "4-3.webp": 417, "4-4.webp": 417, "4-5.webp": 417, "4-6.webp": 417, "5-1.webp": 414, "5-2.webp": 414, "5-3.webp": 414, "5-4.webp": 414, "5-5.webp": 414, "5-6.webp": 414, "5-7.webp": 414, "5-8.webp": 414, "5-9.webp": 414, "6-1.webp": 414, "6-2.webp": 414, "6-3.webp": 414, "7-1.webp": 417, "7-2.webp": 416, "7-3.webp": 417, "7-4.webp": 417, "7-5.webp": 416, "7-6.webp": 417, "7-7.webp": 417, "7-8.webp": 416};
 const $ = id => document.getElementById(id);
 const cash = n => '$' + n.toLocaleString('es-CO');
 const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
@@ -5,25 +6,30 @@ const items = window.ManoleteMenu;
 const cats = ['Todo','Hamburguesas','Perros','Papas','Desgranados','Carnes y picadas','Bebidas','Adicionales'];
 const dialog = $('d');
 const storageKey = 'manolete-carta-v2';
-let cart = [], category = 0, query = '', form = {};
+let cart = [], category = window.ManoleteLayout?.isMobile() ? 1 : 0, query = '', form = {};
 try { cart = (JSON.parse(localStorage.getItem(storageKey)) || []).filter(x => items[x.id] && Number.isInteger(x.q) && x.q > 0 && (!items[x.id].opts || items[x.id].opts[x.opt])); } catch {}
 function options(item) { return item.opts || [['Única',item.price]]; }
 function price(x) { return options(items[x.id])[x.opt][1]; }
 function total() { return cart.reduce((sum,x) => sum + price(x)*x.q,0); }
 function update() {
+  window.ManoleteLayout?.syncCount();
   $('count').textContent = cart.reduce((sum,x) => sum+x.q,0);
   try { localStorage.setItem(storageKey,JSON.stringify(cart)); } catch {}
 }
 function photo(item) {
-  return '<div class="menu-photo"><img src="'+esc(item.img)+'" alt="Imagen ilustrativa de '+esc(item.name)+'" loading="lazy" decoding="async"></div>';
+  const thumb=item.img.startsWith('img/menu/') ? item.img.replace('img/menu/','img/menu/thumbs/') : '';
+  const responsive=thumb ? ' srcset="'+esc(thumb)+' 320w, '+esc(item.img)+' '+(window.ManoleteImageWidths[item.img.split('/').pop()]||416)+'w" sizes="(max-width: 600px) 46vw, (max-width: 1023px) 46vw, 33vw"' : '';
+  return '<div class="menu-photo"><img src="'+esc(item.img)+'"'+responsive+' alt="Imagen ilustrativa de '+esc(item.name)+'" loading="lazy" decoding="async"></div>';
 }
 function show(k=category) {
   category=k;
   $('tabs').innerHTML=cats.map((n,i)=>'<button type="button" data-cat="'+i+'" class="'+(i===k?'on':'')+'" aria-pressed="'+(i===k)+'">'+esc(n)+'</button>').join('');
   const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k]) && norm(item.name+' '+item.desc).includes(norm(query)));
+  let found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k] || (window.ManoleteLayout?.isMobile() && query)) && norm(item.name+' '+item.desc).includes(norm(query)));
+  found=window.ManoleteLayout?.filter(found) || found;
+  window.ManoleteLayout?.apply();
   $('menu-count').textContent=found.length+' productos';
-  $('cards').innerHTML=found.map(item=>'<button type="button" class="product" data-pick="'+item.id+'">'+photo(item)+'<h3>'+esc(item.name)+'</h3><p>'+esc(item.desc)+'</p><div class="row">'+(item.opts?'Desde ':'')+cash(item.price)+'<span class="plus">+</span></div></button>').join('') || '<p>No encontramos productos. Prueba otra búsqueda.</p>';
+  $('cards').innerHTML=found.map(item=>window.ManoleteLayout?.isMobile() ? window.ManoleteLayout.card(item) : '<button type="button" class="product" data-pick="'+item.id+'">'+photo(item)+'<h3>'+esc(item.name)+'</h3><p>'+esc(item.desc)+'</p><div class="row">'+(item.opts?'Desde ':'')+cash(item.price)+'<span class="plus">+</span></div></button>').join('') || '<p>No encontramos productos. Prueba otra búsqueda.</p>';
 }
 function pop(title,body) {
   if(window.ManoleteCheckout) window.ManoleteCheckout.unmount();
@@ -36,6 +42,10 @@ function pick(id) {
   selected=id; quantity=1;
   const item=items[id];
   pop(item.name,photo(item)+'<p>'+esc(item.desc)+'</p><form id="pick-form"><label>Presentación<select id="variant">'+options(item).map(([n,p],i)=>'<option value="'+i+'">'+esc(n)+' · '+cash(p)+'</option>').join('')+'</select></label>'+window.ManoleteCustomizations.render(item,esc)+'<label>Otras indicaciones<textarea id="note" maxlength="240" placeholder="Escribe aquí cualquier otra indicación"></textarea></label><div class="row"><div class="qty"><button type="button" id="minus">−</button><b id="qty-val">1</b><button type="button" id="more">+</button></div><b id="pick-total"></b></div><button class="cta wide">Agregar al pedido</button></form>');
+  if(window.ManoleteLayout?.isMobile()) {
+    const share=document.createElement('button');share.type='button';share.className='wide';share.textContent='Compartir producto';
+    share.onclick=()=>window.ManoleteLayout.shareLink({producto:id});$('pick-form').append(share);
+  }
   window.ManoleteCustomizations.bind($('pick-form'));
   function refresh() { $('qty-val').textContent=quantity; $('pick-total').textContent=cash(options(item)[Number($('variant').value)][1]*quantity); }
   $('minus').onclick=()=>{quantity=Math.max(1,quantity-1);refresh()};
@@ -94,9 +104,9 @@ async function recoverHandoff() {
     $('clear-handoff').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);dialog.close();};
   }
 }
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)show(Number(b.dataset.cat))});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){window.ManoleteLayout?.onCategory(Number(b.dataset.cat));show(Number(b.dataset.cat))}});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pick(Number(b.dataset.pick))});
-$('menu-search').addEventListener('input',e=>{query=e.target.value.trim();show()});
+$('menu-search').addEventListener('input',e=>{query=e.target.value.trim();if(window.ManoleteLayout?.isMobile()){window.ManoleteLayout.categoryChanged();show(0)}else show()});
 window.addEventListener('hashchange',recoverHandoff);
 show();update();recoverHandoff();
 

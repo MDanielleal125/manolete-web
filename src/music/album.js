@@ -26,6 +26,22 @@
   const theme = document.getElementById('album-theme');
   const start = document.getElementById('album-play-selection');
   const shuffle = document.getElementById('album-shuffle');
+  const list = window.ManoleteMusic.youtubeList;
+  function youtube(url, label) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = label;
+    a.addEventListener('click', () => {
+      const state = player.getState();
+      if (state.playing) player.toggleTrack(state.index);
+    });
+    return a;
+  }
+  const playlist = youtube('https://www.youtube.com/playlist?list=' + list, 'Ver álbum completo en YouTube ↗');
+  playlist.className = 'cta';
+  root.querySelector('.album-copy').append(playlist);
   const rows = [];
   const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function options(select, values, placeholder, selected = '') {
@@ -58,7 +74,8 @@
     const copy = document.createElement('div');
     copy.className = 'album-track-copy';
     const title = document.createElement('h4');
-    title.textContent = track.title;
+    const url = 'https://www.youtube.com/watch?v=' + track.youtubeId + '&list=' + list;
+    title.append(youtube(url, track.title));
     const tags = document.createElement('div');
     tags.className = 'album-tags';
     const genreTag = document.createElement('span');
@@ -75,9 +92,14 @@
     button.addEventListener('click', () => {
       const state = player.getState();
       if (state.index === index && state.playing) player.toggleTrack(index);
-      else player.playQueue({ ...selection(), shuffle: false, startIndex: index });
+      else player.playQueue({ ...selection(), shuffle: false, startIndex: index, singlePreview: track.preview });
     });
-    li.append(number, copy, button);
+    const actions = document.createElement('div');
+    actions.className = 'track-actions';
+    const link = youtube(url, 'YouTube ↗');
+    link.setAttribute('aria-label', 'Escuchar completa en YouTube · ' + track.title);
+    actions.append(button, link);
+    li.append(number, copy, actions);
     (track.bonus ? bonus : main).appendChild(li);
     rows.push({ li, button, track, index });
   });
@@ -86,8 +108,8 @@
     rows.forEach(({ li, button, track, index }) => {
       const playing = state.index === index && state.playing;
       li.classList.toggle('is-playing', playing);
-      button.textContent = playing ? 'Pausar' : 'Escuchar';
-      button.setAttribute('aria-label', (playing ? 'Pausar ' : 'Escuchar ') + track.title);
+      button.textContent = playing ? 'Pausar' : track.preview ? 'Adelanto · hasta 1 min' : 'Escuchar completa';
+      button.setAttribute('aria-label', (playing ? 'Pausar ' : track.preview ? 'Escuchar adelanto de ' : 'Escuchar completa ') + track.title);
       button.setAttribute('aria-pressed', String(playing));
     });
     const mode = [state.genre, state.theme, state.shuffle ? 'Aleatorio' : 'En orden'].filter(Boolean).join(' · ');

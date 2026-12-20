@@ -1,6 +1,7 @@
 const {test,expect,devices}=require('@playwright/test');
 const jsQR=require('jsqr');
 const {PNG}=require('pngjs');
+test.beforeEach(async({page})=>{await page.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));});
 async function prepare(page,delivery=false){
   await page.goto('/');
   await page.locator('[data-pick="0"]').click();
@@ -13,7 +14,7 @@ async function prepare(page,delivery=false){
     await page.getByLabel('Dirección',{exact:true}).fill('Calle 12 # 3-45');
     await page.getByLabel('Barrio',{exact:true}).fill('La Candelaria');
   }
-  await page.getByRole('button',{name:'Revisar pedido'}).click();
+  await page.getByRole('button',{name:'Revisar pedido',exact:true}).click();
 }
 function decode(buffer){
   const png=PNG.sync.read(buffer);
@@ -59,6 +60,7 @@ test('QR inteligente recupera borrador y rechaza expiración',async({page,browse
   const url=decode(await qr.screenshot());expect(url).toContain('#pedido=');
   expect(url).not.toContain('José');
   const phone=await browser.newContext({...devices['Pixel 7']});await configure(phone);
+  await phone.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));
   const mobile=await phone.newPage();await mobile.goto(url);
   await mobile.getByRole('button',{name:'Usar este pedido'}).click();
   await expect(mobile.getByRole('link',{name:'Abrir WhatsApp',exact:true})).toHaveAttribute('href',/wa.me/);
@@ -84,6 +86,7 @@ test('Firebase real emulado: QR entre dispositivos y expiración',async({page,br
   const qr=page.locator('.checkout-qr svg');await expect(qr).toBeVisible({timeout:15000});
   const url=decode(await qr.screenshot());
   const phone=await browser.newContext({...devices['Pixel 7']});await configure(phone);
+  await phone.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));
   const mobile=await phone.newPage();await mobile.goto(url);
   await mobile.getByRole('button',{name:'Usar este pedido'}).click();
   await expect(mobile.getByRole('link',{name:'Abrir WhatsApp',exact:true})).toHaveAttribute('href',/wa.me/);
@@ -105,7 +108,7 @@ test('pedido extenso ofrece alternativas y conserva el carrito',async({page},inf
   await page.getByRole('button',{name:/Mi pedido/}).click();
   await page.getByRole('button',{name:'Continuar',exact:true}).click();
   await page.getByLabel('Tu nombre').fill('Cliente de prueba');
-  await page.getByRole('button',{name:'Revisar pedido'}).click();
+  await page.getByRole('button',{name:'Revisar pedido',exact:true}).click();
   await expect(page.getByText(/demasiado largo/)).toBeVisible();
   await expect(page.getByRole('button',{name:'Copiar pedido'})).toBeVisible();
   await page.getByRole('button',{name:'Editar datos'}).click();

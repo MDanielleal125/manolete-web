@@ -1,11 +1,11 @@
 /* Carrusel de Manolete. Edita esta lista para agregar imágenes. */
 (() => {
   const slides = [
-    { src: 'img/hero_section/edificio_manolete.png', title: 'Los grandes antojos tienen', accent: 'nombre.', description: 'Hamburguesas, perros y papas locas. Arma tu pedido y confírmalo con nosotros por WhatsApp.', position: 'center 42%' },
-    { src: 'img/hero_section/manolete-fondo-hamburguesa-cumpleaños.png', title: 'Celebra en', accent: 'Manolete', description: 'Comparte tus cumpleaños y momentos especiales alrededor de una buena hamburguesa.', position: 'center center' },
-    { src: 'img/hero_section/slider-perro.png', title: 'Perros', accent: 'calientes', description: 'Un antojo con queso, tocineta y salsas para disfrutar a tu manera.', position: 'center center' },
-    { src: 'img/hero_section/slider-papas-locas.png', title: 'Papas', accent: 'locas', description: 'Papas doradas con complementos para compartir o disfrutar a tu ritmo.', position: 'center center' },
-    { src: 'img/hero_section/slider-picada.png', title: 'Una picada', accent: 'para compartir', description: 'Una combinación de carnes y acompañamientos para poner en el centro de la mesa.', position: 'center center' }
+    { src: 'img/hero_section/edificio_manolete.webp', title: 'Los grandes antojos tienen', accent: 'nombre.', description: 'Hamburguesas, perros y papas locas. Arma tu pedido y confírmalo con nosotros por WhatsApp.', position: 'center 42%' },
+    { src: 'img/hero_section/manolete-fondo-hamburguesa-cumpleaños.webp', title: 'Celebra en', accent: 'Manolete', description: 'Comparte tus cumpleaños y momentos especiales alrededor de una buena hamburguesa.', position: 'center center' },
+    { src: 'img/hero_section/slider-perro.webp', title: 'Perros', accent: 'calientes', description: 'Un antojo con queso, tocineta y salsas para disfrutar a tu manera.', position: 'center center' },
+    { src: 'img/hero_section/slider-papas-locas.webp', title: 'Papas', accent: 'locas', description: 'Papas doradas con complementos para compartir o disfrutar a tu ritmo.', position: 'center center' },
+    { src: 'img/hero_section/slider-picada.webp', title: 'Una picada', accent: 'para compartir', description: 'Una combinación de carnes y acompañamientos para poner en el centro de la mesa.', position: 'center center' }
   ];
   const root = document.querySelector('.menu-slider');
   if (!root) return;
@@ -118,7 +118,7 @@
       if (manual) status.textContent = 'Imagen ' + (current + 1) + ' de ' + slides.length + '. ' + slides[current].title + ' ' + slides[current].accent;
       renderControls();
       const next = nextAvailable(current, 1);
-      if (next !== current) setTimeout(() => load(next).catch(() => {}), 900);
+      if (next !== current) setTimeout(() => load(next).catch(() => {}), 3500);
     } catch {
       if (token !== sequence) return;
       failed.add(index);
@@ -184,5 +184,5 @@
     buttons[current].style.setProperty('--progress', String(elapsed / duration()));
     if (elapsed >= duration()) go(nextAvailable(current, 1));
   }, 100);
-  setTimeout(() => load(1).catch(() => {}), 1200);
+  setTimeout(() => load(1).catch(() => {}), 3500);
 })();
