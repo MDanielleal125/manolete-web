@@ -90,16 +90,24 @@
 @media (max-width: 620px) {
   #inicio {
     display:grid; grid-template-columns:minmax(0,1fr);
-    grid-template-rows:clamp(266px,78vw,410px) auto;
+    grid-template-rows:minmax(clamp(345px,94vw,478px),auto) auto;
     padding:0; min-height:0; gap:0; background:#191315;
   }
   #inicio .slider-visuals {position:relative;grid-area:1/1;overflow:hidden}
   #inicio .slider-image {object-position:96% center}
   #inicio .slider-image:first-child {object-position:center 36%}
-  #inicio .slider-visuals::after {background:linear-gradient(transparent 47%,#10090b80 66%,#10090bf2 100%)}
-  #inicio .hero-content {grid-area:1/1;align-self:end;display:flex;align-items:center;
-    justify-content:space-between;gap:12px;padding:0 5% 36px;width:100%}
-  #inicio .hero-brand,#inicio .kicker,#slide-description,#inicio .actions a:last-child {display:none}
+  #inicio .slider-visuals::after {background:linear-gradient(transparent 43%,#10090baa 65%,#10090bf5 87%)}
+  #inicio .hero-content {
+    grid-area:1/1;align-self:end;display:grid;align-items:center;
+    grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:0 5% 46px;width:100%
+  }
+  #inicio .hero-brand,#inicio .kicker,#inicio .actions a:last-child {display:none}
+  #inicio .hero-content h1 {grid-area:1/1}
+  #inicio .hero-content .actions {grid-area:1/2}
+  #inicio #slide-description {
+    grid-area:2/1/3/3;max-width:none;margin:0;color:#fff8f5;
+    font:14px/1.4 Arial,sans-serif;text-shadow:0 1px 4px #000;text-wrap:pretty
+  }
   #inicio h1 {font-size:clamp(24px,6.9vw,37px);line-height:1;margin:0;text-wrap:balance;text-shadow:0 1px 6px #0009}
   #inicio #slide-accent {display:inline;color:#ff6068}
   #inicio .actions {flex:none}
