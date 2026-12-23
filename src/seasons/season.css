@@ -31,34 +31,93 @@
   background:url(holly.svg) center 25%/77% auto no-repeat var(--season-paper);
   border-bottom-left-radius:80%;pointer-events:none
 }
-.season-trim,.season-ornaments,.season-snow{pointer-events:none;position:absolute;user-select:none}
-.season-trim{inset:100% 0 auto;display:flex;justify-content:space-around;z-index:6;height:8px;
- background:repeating-linear-gradient(155deg,transparent 0 3px,#24563d 3px 5px,transparent 5px 8px),
- repeating-linear-gradient(25deg,#103522 0 2px,#48744b 2px 3px,#123c2d 3px 6px);
- border-radius:0 0 45% 45%}
-.season-trim i{position:relative;top:calc(4px + var(--drop));width:6px;height:9px;border-radius:50%;
- color:#ffd36f;background:currentColor;box-shadow:0 0 7px currentColor,0 0 13px currentColor;
- animation:glimmer 3.7s ease-in-out infinite alternate}
-.season-trim i::before{content:"";position:absolute;bottom:100%;left:2px;width:2px;height:var(--drop);background:#28452d}
-.season-trim i:nth-child(4n){color:#ff5148}
-.season-trim i:nth-child(4n+2){color:#fff8c8}
-.season-ornaments{top:0;right:0;z-index:5;width:min(23%,310px);aspect-ratio:300/156;background:url(ornaments.svg) center/contain no-repeat}
-.season-snow{inset:0;overflow:hidden;z-index:5}
-.season-snow i{position:absolute;top:-5%;width:4px;height:4px;border-radius:50%;background:#fffbe6;box-shadow:0 0 5px #ffe9ad;animation:drift linear infinite;opacity:0}
-.season-snow i:nth-child(4n){width:11px;height:11px;box-shadow:none;border-radius:0;background:linear-gradient(90deg,transparent 43%,white 43% 57%,transparent 57%),linear-gradient(white,white) center/100% 1px no-repeat,linear-gradient(45deg,transparent 46%,white 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,white 46% 54%,transparent 54%)}
-@keyframes glimmer{from{opacity:.56}to{opacity:1}}
-@keyframes drift{0%{opacity:0}15%{opacity:.7}85%{opacity:.24}100%{top:100%;transform:translateX(24px) rotate(110deg);opacity:0}}
-[data-season] #inicio:has(#slide-pause[aria-label^="Reanudar"]) .season-snow i,
-[data-season] body:has(#slide-pause[aria-label^="Reanudar"]) .season-trim i{animation-play-state:paused}
+/* La decoración no interviene en el flujo de la carta. */
+.season-trim,.season-ornaments,.season-snow,.season-clock,.season-tree,.season-sleigh,.season-burst,.season-glints{
+  position:absolute;pointer-events:none;user-select:none;z-index:5
+}
+.season-trim{inset:calc(100% - 3px) 0 auto;height:29px;display:flex;justify-content:space-around;background-size:380px 29px;background-repeat:repeat-x}
+.season-trim i,.season-tree i{color:#ffce6b;background:#fff4bc;border-radius:50%;box-shadow:0 0 5px 2px currentColor,0 0 15px 4px #ffaf415e;animation:glimmer var(--light-time) ease-in-out infinite}
+.season-trim i{position:relative;top:calc(10px + var(--drop));width:5px;height:7px}
+.season-trim i::before{content:"";position:absolute;bottom:100%;left:2px;width:1px;height:var(--drop);background:#63532a}
+.season-trim i:nth-child(4n){color:#fff1c4}
+@keyframes glimmer{0%,25%,100%{opacity:1}48%,58%{opacity:.16}75%{opacity:.95}}
+.season-ornaments{top:0;right:0;width:min(23%,310px);aspect-ratio:300/156;background:url(ornaments.svg) center/contain no-repeat;transform-origin:65% top;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.8deg)}to{transform:rotate(2.2deg)}}
+.season-snow{inset:0;width:100%;height:100%;z-index:4}
+.season-tree{right:1.7%;bottom:134px;width:clamp(84px,9.3vw,148px);filter:drop-shadow(0 5px 7px #100c0880)}
+.season-tree canvas{width:100%;display:block}
+.season-tree i{position:absolute;width:3%;aspect-ratio:1}
+.season-tree::after,.season-glints::after,.season-glints::before{
+  content:"";position:absolute;width:15px;aspect-ratio:1;background:#ffe598;
+  clip-path:polygon(50% 0,60% 38%,100% 50%,60% 59%,50% 100%,39% 60%,0 50%,40% 38%);
+  animation:shine 3s ease-in-out infinite
+}
+.season-tree::after{top:1%;left:40%;width:20%;background:#ffdb74;clip-path:polygon(50% 0,62% 34%,100% 36%,70% 59%,80% 98%,50% 74%,20% 98%,30% 59%,0 36%,38% 34%)}
+[data-season] .hero-content .cta{position:relative}
+.season-glints{inset:0}
+.season-glints::before{top:-6px;right:9%}
+.season-glints::after{bottom:-4px;left:5%;width:11px;animation-delay:-1.2s}
+@keyframes shine{0%,100%{opacity:.25;transform:scale(.5) rotate(-15deg)}45%{opacity:1;transform:scale(1.1) rotate(15deg)}}
+.season-sleigh{left:0;top:18%;width:clamp(100px,16vw,238px);aspect-ratio:236/82;background:url(sleigh.svg) center/contain no-repeat;filter:drop-shadow(0 2px 3px #270f04);opacity:0;animation:fly linear 1s infinite;animation-delay:9s}
+@keyframes fly{0%{transform:translate3d(-105%,20px,0)}2%,15%{opacity:.94}9%{transform:translate3d(42vw,-15px,0)}18%,100%{transform:translate3d(103vw,8px,0);opacity:0}}
+.season-clock,.season-switch{top:30px;border:1px solid #fcd89073;background:#17130edb;color:#ffe7ae;border-radius:30px}
+.season-clock{right:calc(25% + 45px);font:700 12px/32px Arial,sans-serif;padding:0 13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#inicio .season-switch{position:absolute;z-index:7;right:25%;width:36px;height:36px;display:grid;place-items:center;padding:0;cursor:pointer}
+.season-switch[aria-pressed=false]::after{content:"";position:absolute;width:23px;height:2px;transform:rotate(-45deg);background:#ffdf96;box-shadow:0 1px 2px black}
+.season-switch:focus-visible{outline:3px solid white}
+.season-burst{inset:0;overflow:hidden;z-index:99}
+body>.season-burst{position:fixed}
+body>.quick-add-burst{top:25px;left:auto;width:190px;height:130px}
+@media(min-width:1024px) and (max-width:1180px){
+  [data-season] .season-clock{right:calc(25% + 39px);font-size:11px;padding:0 9px}
+}
+.season-bit{position:absolute;top:0;width:5px;height:9px;border-radius:1px;animation:scatter ease-out both}
+@keyframes scatter{0%{transform:translateY(0) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) rotate(410deg);opacity:0}}
+.season-transitions :is(.cta,.product,.cart,.season-switch){transition:transform .18s ease,opacity .2s ease}
+.season-transitions :is(.cta,.product,.cart,.season-switch):active{transform:scale(.98)}
+[data-season] #inicio .slider-visuals::after{z-index:3;background:linear-gradient(90deg,#100e09ec,#120b0694 38%,transparent 75%),linear-gradient(0deg,#100904bd,transparent 40%,#f99b1412)}
+[data-season] .album-copy .season-listen{align-self:start;justify-self:start;border:1px solid var(--season-gold);border-radius:22px;color:var(--season-gold);font:700 14px Arial;padding:11px 16px;cursor:pointer}
+.season-video{padding:12px;background:var(--season-ink);width:min(92vw,780px);border:1px solid var(--season-gold)}
+.season-video iframe{display:block;border:0;width:100%;aspect-ratio:16/9}
+.season-video button{color:white;display:block;margin:0 0 10px auto;padding:8px}
+.season-video::backdrop{background:#090806cc}
 @media(max-width:1023px){
-  .season-trim{height:6px}
+  .season-trim{height:23px;background-size:300px 23px}
   .season-trim i:nth-child(even){display:none}
-  .season-trim i{width:5px;height:7px;top:calc(2px + var(--drop)*.6)}
+  .season-trim i{width:4px;height:6px;top:calc(8px + var(--drop)*.6)}
   [data-season] #menu.browsing{padding-top:23px}
+  .season-tree{bottom:5px}
+  .season-clock{right:60px;top:100px;font-size:11px}
+  #inicio .season-switch{right:15px;top:99px}
 }
 @media(max-width:620px){
-  .season-ornaments{width:45%;left:0;right:auto;transform:scaleX(-1)}
-  .season-snow i:nth-child(3n){display:none}
+  .season-ornaments{width:31%;left:0;right:auto;scale:-1 1}
+  .album-intro picture{position:relative;display:block}
+  .season-tree{bottom:0;width:23%;right:1%}
+  .season-sleigh{top:23%}
+  #inicio .season-switch{top:23px;right:54px;width:36px;height:36px}
+  .season-clock{left:48%;right:auto;transform:translateX(-50%);font-size:10px;line-height:26px;top:28px;padding:0 7px}
+  [data-season] #inicio .slider-visuals::after{background:linear-gradient(transparent 34%,#100a06a8 59%,#10090afa 90%)}
+}
+[data-season] .fx-out *,[data-season].fx-hidden *,[data-season].fx-hidden *::after,[data-season].fx-hidden *::before{animation-play-state:paused!important}
+[data-season].fx-still *,[data-season].fx-still *::after,[data-season].fx-still *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+[data-season].fx-still{scroll-behavior:auto}
+.fx-still :is(.season-snow,.season-sleigh,.season-burst){display:none}
+[data-season].fx-still .slider-image:not(.is-active){opacity:0}
+[data-season].fx-still .slider-image.is-active{opacity:1}
+[data-season]:not(.season-transitions) #inicio :is(.slider-image,.hero-content *),
+[data-season]:not(.season-transitions) #inicio .slider-visuals::before,
+[data-season]:not(.season-transitions) :is(.cta,.product,.cart,.menu-photo img){
+  animation:none!important;transition:none!important
+}
+[data-season].fx-still .slider-visuals::before,
+[data-season]:not(.season-transitions) .slider-visuals::before{display:none}
+[data-season].fx-still.season-transitions :is(.cta,.product,.cart):active{transform:none}
+[data-season] .season-video .season-song{display:inline-block;margin-top:14px}
+[data-season] .season-video iframe{max-height:68dvh}
+
+
+@media(max-width:620px){
   [data-season] #inicio .music-player{background:var(--season-pine)}
   [data-season] #inicio .music-track::before{color:var(--season-gold)}
   [data-season] #inicio #music-toggle::after{border-left-color:var(--season-ink)}

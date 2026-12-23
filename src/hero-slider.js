@@ -36,7 +36,7 @@
   const failed = new Set();
   const duration = () => 5000;
   let current = 0, requested = 0, sequence = 0, elapsed = 0;
-  let paused = Boolean(season && motion.matches), focused = false, visible = true, loading = false, transitionTimer;
+  let paused = Boolean(season && !window.seasonManager.moving), focused = false, visible = true, loading = false, transitionTimer;
   let lastTick = performance.now(), touchStart = null;
 
   slides.forEach((slide, index) => {
@@ -195,7 +195,15 @@
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
   }, { passive: true });
   root.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
-  motion.addEventListener('change', event => { paused = event.matches; renderControls(); });
+  if(season){
+    let previousMotion=window.seasonManager.moving;
+    window.addEventListener('season:motion',({detail})=>{
+      if(previousMotion===detail) return;
+      previousMotion=detail;
+      paused=!detail;
+      renderControls();
+    });
+  }else motion.addEventListener('change', event => { paused = event.matches; renderControls(); });
   document.addEventListener('visibilitychange', () => { lastTick = performance.now(); });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }, { threshold: 0.15 }).observe(root);

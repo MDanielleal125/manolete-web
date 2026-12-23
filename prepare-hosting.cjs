@@ -9,6 +9,12 @@ require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'src/seasons/s
 require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'src/music/playlist.js'),'utf8'),catalog);
 const music=new Set(catalog.window.ManoleteMusic.tracks.filter(t=>t.enabled!==false && t.src).map(t=>t.src));
 if(music.size!==2)throw Error('El banner debe incluir exactamente dos MP3');
+// En modo automático, las dos selecciones deben estar disponibles sin redesplegar.
+if (catalog.window.ManoleteSeasons.mode==='auto'){
+  const normal={window:{}};
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'src/music/playlist.js'),'utf8'),normal);
+  for(const t of normal.window.ManoleteMusic.tracks) if(t.enabled!==false && t.src) music.add(t.src);
+}
 for(const src of music)if(!fs.existsSync(path.join(root,src)))throw Error('Falta '+src);
 function include(source){
  const rel=path.relative(root,source).split(path.sep).join('/');

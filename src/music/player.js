@@ -1,4 +1,8 @@
 (() => {
+  if (window.seasonManager?.theme && !window.seasonManager.enabled('music')) {
+    document.querySelector('.music-player').style.display='none';
+    return;
+  }
   const config = window.ManoleteMusic || {};
   const tracks = config.tracks || [];
   const queue = config.bannerPriority.map(title => tracks.findIndex(t =>

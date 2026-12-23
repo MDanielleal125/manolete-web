@@ -4,7 +4,7 @@ window.ManoleteMusic = {
   // URL HTTPS de la carpeta externa de MP3. Vacía usa los archivos locales.
   audioBaseUrl: '',
   youtubeList: 'PLcDLZNOyNSrI',
-  autoplay: true,
+  autoplay: false,
   volume: 0.32,
   // Prioridad del banner; el orden del álbum se conserva en tracks.
   bannerPriority: ["Vamos pa' Manolete", "VIP en Manolete — V1"],
@@ -38,7 +38,8 @@ window.ManoleteMusic = {
 // El navegador y la preparación de Hosting usan la misma selección.
 (() => {
   const seasons = window.ManoleteSeasons;
-  const banner = seasons?.themes[seasons.active]?.banner;
+  const name=window.seasonManager ? window.seasonManager.name : seasons?.mode==='off' ? null : seasons?.active;
+  const banner = seasons?.themes[name]?.banner;
   if (!banner) return;
   const music = window.ManoleteMusic;
   music.bannerPriority = banner.map(track => track.title);

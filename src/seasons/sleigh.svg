@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 236 82">
+<defs>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff4c4"/><stop offset="1" stop-color="#d79032"/></linearGradient>
+ <g id="deer" fill="url(#metal)">
+  <path d="M6 19Q13 12 23 15Q31 17 35 8L40 5L47 9Q49 13 40 12L35 21L31 23L40 21L46 29L43 28L39 24L30 27L23 24L15 23L10 29L0 31L9 26L11 21L4 17ZM24 23L34 29L42 35L39 35L28 29ZM17 22L13 32L8 36L10 31L12 22Z"/>
+  <path fill="none" stroke="#ffdd87" stroke-width="1.6" d="M40 7Q33 8 30 0M37 6L35 0M35 6L28 4M41 7L42 0M41 5L46 2"/>
+  <path fill="none" stroke="#c63727" stroke-width="2" d="M32 13L38 17"/>
+  <circle cx="47" cy="10" r="2" fill="#ff7655"/>
+ </g>
+</defs>
+<path stroke="#efc16d" stroke-width="1" fill="none" d="M55 41Q92 64 117 37Q151 49 166 29Q192 38 219 16M54 42Q122 83 211 18"/>
+<use xlink:href="#deer" x="82" y="22"/><use xlink:href="#deer" x="131" y="14"/><use xlink:href="#deer" x="181" y="2"/>
+<path fill="#ae1826" stroke="#ffde98" stroke-width="1.5" d="M19 55Q18 27 31 34Q39 36 37 53M37 55Q34 36 48 34L56 45L65 43L68 48L54 51L51 58ZM40 29L35 19Q51 15 54 29Z"/>
+<path fill="#fff0d8" d="M36 28Q62 19 54 39L48 44L44 34L38 33Z"/><circle cx="34" cy="19" r="3" fill="#ffe8aa"/>
+<path fill="#961427" stroke="#ffdb81" stroke-width="2" d="M6 44Q42 68 68 51Q78 47 72 41Q87 46 70 60Q48 69 20 62Z"/>
+<path fill="none" stroke="#ffd881" stroke-width="2" d="M27 62L25 71M60 63L63 70M12 71Q80 75 81 63Q81 58 77 61"/>
+</svg>

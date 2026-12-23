@@ -1,46 +1,9 @@
 (() => {
-  const config = window.ManoleteSeasons;
-  const theme = config?.themes[config.active];
+  const manager=window.seasonManager;
+  const theme=manager.theme;
   if (!theme) return;
-  const html = document.documentElement;
-  html.dataset.season = config.active;
-  for (const [key, value] of Object.entries(theme.palette || {})) {
-    html.style.setProperty('--season-' + key, value);
-  }
-  const hero = document.querySelector('#inicio');
-  const visuals = hero.querySelector('.slider-visuals');
-  function layer(parent, name) {
-    const el = document.createElement('div');
-    el.className = 'season-' + name;
-    el.setAttribute('aria-hidden', 'true');
-    parent.append(el);
-    return el;
-  }
-  const components = {
-    garland() {
-      const trim = layer(document.querySelector('header'), 'trim');
-      for (let i=0; i<24; i++) {
-        const bulb = document.createElement('i');
-        bulb.style.setProperty('--drop', [0,4,7,8,7,4][i%6]+'px');
-        bulb.style.animationDelay = -(i%7)*0.47+'s';
-        trim.append(bulb);
-      }
-      layer(visuals, 'ornaments');
-    },
-    snow() {
-      const snow = layer(visuals, 'snow');
-      for (let i=0; i<22; i++) {
-        const flake = document.createElement('i');
-        flake.style.left = (i*37%100)+'%';
-        flake.style.animationDuration = (10+i%8)+'s';
-        flake.style.animationDelay = -(i*3.73%16)+'s';
-        snow.append(flake);
-      }
-    },
-    holly() { html.classList.add('season-holly'); }
-  };
-  for (const name of theme.decorations || []) components[name]?.();
-  if (theme.album) {
+  manager.start();
+  if (theme.album && manager.enabled('youtube')) {
     const link = document.createElement('a');
     link.href = 'https://www.youtube.com/watch?v='+encodeURIComponent(theme.album.video)+'&list='+encodeURIComponent(window.ManoleteMusic.youtubeList);
     link.className = 'season-song';
@@ -48,7 +11,34 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.onclick = () => window.ManoletePlayer?.pause();
-    document.querySelector('.album-copy').append(link);
+    const listen=document.createElement('a');
+    listen.className='season-listen';
+    listen.href=link.href;
+    listen.textContent='Reproducir álbum aquí';
+    listen.setAttribute('aria-haspopup','dialog');
+    listen.onclick=event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey) return;
+      event.preventDefault();
+      window.ManoletePlayer?.pause();
+      const dialog=document.createElement('dialog');
+      dialog.className='season-video';
+      dialog.setAttribute('aria-label','Álbum de Manolete en YouTube');
+      const close=document.createElement('button');
+      close.textContent='Cerrar reproductor';
+      close.onclick=()=>dialog.close();
+      const frame=document.createElement('iframe');
+      frame.title='Manolete — 20 años, mil historias';
+      frame.src='https://www.youtube-nocookie.com/embed/videoseries?autoplay=0&list='+encodeURIComponent(window.ManoleteMusic.youtubeList);
+      frame.allowFullscreen=true;
+      const external=link.cloneNode();
+      external.href='https://www.youtube.com/playlist?list='+encodeURIComponent(window.ManoleteMusic.youtubeList);
+      external.textContent='Abrir la lista en YouTube';
+      dialog.append(close,frame,external);
+      dialog.onclose=()=>{dialog.remove();listen.focus();};
+      document.body.append(dialog);
+      dialog.showModal();
+    };
+    document.querySelector('.album-copy').append(link,listen);
   }
   window.ManoleteSeason = {
     slides: theme.slides,
@@ -61,4 +51,6 @@
       dialog.firstElementChild.after(note);
     }
   };
+  window.christmasEffects=new window.ChristmasEffects(manager);
+  window.christmasEffects.start();
 })();

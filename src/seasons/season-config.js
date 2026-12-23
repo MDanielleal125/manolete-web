@@ -1,5 +1,6 @@
 /* Cambia active a null para volver al diseño habitual. */
 window.ManoleteSeasons = {
+  mode: 'manual', // manual | auto (Colombia) | off
   active: 'diciembre',
   themes: {
     diciembre: {
@@ -12,7 +13,13 @@ window.ManoleteSeasons = {
         ink: '#100f0c', yellow: '#ffbf24', gold: '#f5d287',
         pine: '#103f32', berry: '#b9162c', paper: '#fffbf1'
       },
-      decorations: ['garland', 'snow', 'holly'],
+      start: '12-01', end: '01-06',
+      effects: {
+        garland:true, lights:true, snow:true, ornaments:true, tree:true, holly:true,
+        sparkles:true, sleigh:true, fireworks:true, countdown:true, transitions:true,
+        cart:true, confetti:true, music:true, youtube:true
+      },
+      snowIntensity: 64, lightSeconds: 4.8, particles: 26, sleighSeconds: 68,
       slides: [
         { title: 'Diciembre sabe a', accent: 'Manolete', description: 'Esta Navidad nos encontramos en Piedecuesta. Elige tus favoritos para compartir en familia.' },
         { src: 'img/hero_section/manolete-fondo-hamburguesa.webp', title: 'Una noche de', accent: 'hamburguesas', description: 'Después de la novena, cada quien elige su hamburguesa. Las papas van al centro.' },
