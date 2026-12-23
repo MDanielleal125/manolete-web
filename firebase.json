@@ -20,20 +20,15 @@
     ],
     "headers": [
       {
-        "source": "/src/checkout/config.js",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
+        "source": "**/*.@(js|css)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {
-        "source": "**/*.@(webp|mp3)",
+        "source": "**/*.@(webp|avif|mp3|woff2)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "public, max-age=86400"
+            "value": "public, max-age=2592000, immutable"
           }
         ]
       },
@@ -48,15 +43,6 @@
       },
       {
         "source": "/index.html",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/src/adaptive-mobile.css",
         "headers": [
           {
             "key": "Cache-Control",

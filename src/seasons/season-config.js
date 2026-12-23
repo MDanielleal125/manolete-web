@@ -3,6 +3,10 @@ window.ManoleteSeasons = {
   active: 'diciembre',
   themes: {
     diciembre: {
+      banner: [
+        { title: 'Diciembre sabe a Manolete', src: 'assets/banner-navidad/19.mp3' },
+        { title: "Vamos pa' Manolete", src: 'assets/banner-navidad/08.mp3' }
+      ],
       name: 'Diciembre sabe a Manolete',
       palette: {
         ink: '#100f0c', yellow: '#ffbf24', gold: '#f5d287',

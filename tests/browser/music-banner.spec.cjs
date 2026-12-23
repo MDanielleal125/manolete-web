@@ -5,9 +5,9 @@ test('el banner repite sus dos canciones y permite avanzar',async({page})=>{
   await page.goto('/');
   const state=()=>page.evaluate(()=>window.ManoletePlayer.getState());
   const title=()=>page.locator('#music-track').textContent();
-  await expect.poll(title).toBe("Vamos pa' Manolete");
+  await expect.poll(title).toBe('Diciembre sabe a Manolete');
   expect((await state()).queueLength).toBe(2);
-  for(const expected of ['VIP en Manolete — V1',"Vamos pa' Manolete"]){
+  for(const expected of ["Vamos pa' Manolete",'Diciembre sabe a Manolete']){
     await page.locator('#music-next').click();
     await expect.poll(title).toBe(expected);
   }
@@ -17,7 +17,7 @@ test('un error conserva la pista y reintentar reproduce el mismo MP3',async({pag
   await page.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));
   await page.goto('/');
   const original=await page.evaluate(()=>{
-    const track=window.ManoleteMusic.tracks[9];
+    const track=window.ManoleteMusic.tracks[7];
     const src=track.src;
     track.src='assets/music-web/no-existe.mp3';
     window.changes=[];
@@ -27,16 +27,16 @@ test('un error conserva la pista y reintentar reproduce el mismo MP3',async({pag
   await page.click('#music-next');
   await expect(page.locator('#music-toggle')).toContainText('Reintentar');
   await page.waitForTimeout(2150);
-  expect(await page.evaluate(()=>[...new Set(window.changes)])).toEqual([9]);
-  await expect(page.locator('#music-track')).toHaveText('VIP en Manolete — V1');
-  await page.evaluate(src=>window.ManoleteMusic.tracks[9].src=src,original);
+  expect(await page.evaluate(()=>[...new Set(window.changes)])).toEqual([7]);
+  await expect(page.locator('#music-track')).toHaveText("Vamos pa' Manolete");
+  await page.evaluate(src=>window.ManoleteMusic.tracks[7].src=src,original);
   await page.click('#music-toggle');
   await expect.poll(()=>page.locator('audio').evaluate(a=>a.currentTime)).toBeGreaterThan(.2);
   await page.locator('audio').evaluate(a=>a.currentTime=a.duration-.25);
-  await expect(page.locator('#music-track')).toHaveText("Vamos pa' Manolete");
+  await expect(page.locator('#music-track')).toHaveText('Diciembre sabe a Manolete');
   await expect.poll(()=>page.locator('audio').evaluate(a=>a.currentTime)).toBeGreaterThan(.2);
   await page.locator('audio').evaluate(a=>a.currentTime=a.duration-.25);
-  await expect(page.locator('#music-track')).toHaveText('VIP en Manolete — V1');
+  await expect(page.locator('#music-track')).toHaveText("Vamos pa' Manolete");
 });
 test('navegación y tarjetas de la carta',async({page},info)=>{
   await page.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));

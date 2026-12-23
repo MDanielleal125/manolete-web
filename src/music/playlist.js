@@ -34,3 +34,17 @@ window.ManoleteMusic = {
     {"title":"Vamos pa' Manolete — Remix","description":"Un remix de Vamos pa' Manolete para cerrar el álbum.","bonus":true,"enabled":true,"genre":"Urbano / Remix","provisional":true,"theme":"Bonus track","youtubeId":"GXe9Y3GtsJA"}
   ]
 };
+
+// El navegador y la preparación de Hosting usan la misma selección.
+(() => {
+  const seasons = window.ManoleteSeasons;
+  const banner = seasons?.themes[seasons.active]?.banner;
+  if (!banner) return;
+  const music = window.ManoleteMusic;
+  music.bannerPriority = banner.map(track => track.title);
+  for (const track of music.tracks) {
+    const selected = banner.find(item => item.title === track.title);
+    if (selected) track.src = selected.src;
+    else delete track.src;
+  }
+})();

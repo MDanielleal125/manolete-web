@@ -40,7 +40,7 @@ La carta y el carrito son los mismos en todos los tamaños de pantalla. En el ce
 
 El [álbum de Manolete](https://www.youtube.com/playlist?list=PLcDLZNOyNSrI) reúne 22 canciones sobre Don Manuel, su familia, el equipo y los clientes del restaurante. Se puede buscar por título y filtrar por género o temática.
 
-El reproductor de portada repite Vamos pa’ Manolete y VIP en Manolete V1. Las 22 canciones del álbum se escuchan en YouTube. Cada título abre su video dentro de la playlist de YouTube. Los [enlaces individuales](docs/youtube-manolete.md) funcionan sin una clave de API.
+En diciembre, la portada alterna Diciembre sabe a Manolete y Vamos pa’ Manolete. Al desactivar la temporada y volver a compilar, se recuperan Vamos pa’ Manolete y VIP en Manolete V1. Las 22 canciones del álbum se escuchan en YouTube. Cada título abre su video dentro de la playlist de YouTube. Los [enlaces individuales](docs/youtube-manolete.md) funcionan sin una clave de API.
 
 ## Arquitectura
 

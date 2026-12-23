@@ -109,7 +109,7 @@
     const base = config.audioBaseUrl?.trim();
     audio.src = base && src.startsWith('assets/music-web/')
       ? new URL(encodeURIComponent(src.split('/').pop()), base.replace(/\/?$/, '/')).href
-      : new URL(src, document.baseURI).href;
+      : new URL(window.mediaURL(src), document.baseURI).href;
     render();
     if (shouldPlay) play(token);
   }

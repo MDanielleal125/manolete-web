@@ -4,7 +4,7 @@
 <header><a class=brand href="#inicio" aria-label="Manolete, inicio"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span class="brand-name">MANOLETE<small>Comidas rápidas</small></span></a><nav><a href="#inicio">Inicio</a><a href="#menu">La carta</a><a href="#album">Álbum</a><a href="#visita">Visítanos</a></nav><button class="cta cart" onclick="bag()"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Mi pedido <b id=count>0</b></button></header>
 <section id="inicio" class="hero menu-slider" aria-label="Conoce Manolete" aria-roledescription="carrusel">
   <div class="slider-visuals" aria-hidden="true">
-    <img class="slider-image is-active" src="img/hero_section/edificio_manolete.webp" alt="" fetchpriority="high">
+    <picture><source type="image/avif" media="(max-width: 600px) and (max-resolution: 2.5dppx)" srcset="img/hero_section/edificio_manolete.mobile.avif"><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img class="slider-image is-active" src="img/hero_section/edificio_manolete.webp" alt="" fetchpriority="high"></picture>
   </div>
   <div class="hero-content">
     <div class="hero-brand"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span>MANOLETE</span></div>
@@ -36,7 +36,7 @@
 <section id=menu><h2>¿Qué se te antoja hoy?</h2><p class=sub>Carta Manolete · Precios en pesos colombianos. Imágenes ilustrativas. Confirma disponibilidad y domicilio por WhatsApp.</p><label for="menu-search">Buscar en la carta</label><input id="menu-search" type="search" placeholder="Ej. hamburguesa, chorizo"><p id="menu-count" aria-live="polite"></p><div class=tabs id=tabs></div><div class=cards id=cards></div></section>
 <section id="album" class="album-section" aria-labelledby="album-title">
   <div class="album-intro">
-    <img class="album-cover" src="img/album/manolete-20-anos.webp" alt="Portada del álbum Manolete, 20 años, mil historias" loading="lazy">
+    <picture><source type="image/avif" srcset="img/album/manolete-20-anos.avif"><img class="album-cover" src="img/album/manolete-20-anos.webp" alt="Portada del álbum Manolete, 20 años, mil historias" loading="lazy"></picture>
     <div class="album-copy">
       <p class="album-eyebrow">Álbum de Manolete · 22 canciones</p>
       <h2 id="album-title">Manolete · 20 años, mil historias</h2>
@@ -63,4 +63,4 @@
 
 <section class=visit id=visita><div><div class=kicker>La Candelaria</div><h2>Nos vemos en Manolete</h2><p>Calle 14 #6A-06, Piedecuesta, Santander.<br>Ven a comer en el local o recoge tu pedido.</p><a class=cta target=_blank rel=noopener href="https://www.google.com/maps/search/?api=1&query=Comidas+Rapidas+Manolete+Piedecuesta+Santander">Abrir Google Maps</a></div><iframe title="Ubicación de Manolete" loading=lazy src="https://maps.google.com/maps?q=6.9820962,-73.049309&z=17&output=embed"></iframe></section>
 <footer class=row><a class=brand href="#inicio" aria-label="Manolete, inicio"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span class="brand-name">MANOLETE<small>Comidas rápidas</small></span></a><a href="https://wa.me/573164669253" target=_blank rel=noopener>WhatsApp +57 316 466 9253</a></footer>
-<dialog id=d></dialog><script src="src/menu-data.js" defer></script><script src="src/menu-customizations.js" defer></script><script src="src/checkout/config.js" defer></script><script src="src/checkout/checkout.bundle.js" defer></script><script src="src/adaptive-mobile.js?v=carta-3" defer></script><script src="src/music/playlist.js?v=duo" defer></script><script src="src/seasons/season-config.js" defer></script><script src="src/seasons/season-theme.js" defer></script><script src="src/app.js?v=season" defer></script><script src="src/hero-slider.js?v=season" defer></script><script src="src/music/player.js?v=duo" defer></script><script src="src/music/album.js?v=duo" defer></script></html>
+<dialog id=d></dialog><script src="src/menu-data.js" defer></script><script src="src/menu-customizations.js" defer></script><script src="src/checkout/config.js" defer></script><!-- media-versions --><script src="src/adaptive-mobile.js?v=carta-3" defer></script><script src="src/seasons/season-config.js?v=navidad19" defer></script><script src="src/music/playlist.js?v=navidad19" defer></script><script src="src/seasons/season-theme.js" defer></script><script src="src/app.js?v=season" defer></script><script src="src/hero-slider.js?v=season" defer></script><script src="src/music/player.js?v=duo" defer></script><script src="src/music/album.js?v=duo" defer></script></html>

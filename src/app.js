@@ -16,10 +16,18 @@ function update() {
   $('count').textContent = cart.reduce((sum,x) => sum+x.q,0);
   try { localStorage.setItem(storageKey,JSON.stringify(cart)); } catch {}
 }
+// Las huellas de contenido se generan al preparar Hosting.
+window.mediaURL = path => window.mediaVersions?.[path] ? path+'?v='+window.mediaVersions[path] : path;
+if ('serviceWorker' in navigator && window.mediaVersions) {
+  navigator.serviceWorker.register('/sw.js').catch(()=>{}); // Conserva el respaldo de la caché HTTP.
+}
 function photo(item) {
   const thumb=item.img.startsWith('img/menu/') ? item.img.replace('img/menu/','img/menu/thumbs/') : '';
-  const responsive=thumb ? ' srcset="'+esc(thumb)+' 320w, '+esc(item.img)+' '+(window.ManoleteImageWidths[item.img.split('/').pop()]||416)+'w" sizes="(max-width: 600px) 46vw, (max-width: 1023px) 46vw, 33vw"' : '';
-  return '<div class="menu-photo"><img src="'+esc(item.img)+'"'+responsive+' alt="Imagen ilustrativa de '+esc(item.name)+'" loading="lazy" decoding="async"></div>';
+  const responsive=thumb ? ' srcset="'+esc(mediaURL(thumb))+' 320w, '+esc(mediaURL(item.img))+' '+(window.ManoleteImageWidths[item.img.split('/').pop()]||416)+'w" sizes="(max-width: 600px) 46vw, (max-width: 1023px) 46vw, 33vw"' : '';
+  const avif=item.img.replace(/\.webp$/,'.avif');
+  const source=thumb && window.mediaVersions?.[avif]
+    ? '<source type="image/avif" media="(min-width: 700px), (min-resolution: 2dppx)" srcset="'+esc(mediaURL(avif))+'">' : '';
+  return '<div class="menu-photo"><picture>'+source+'<img src="'+esc(mediaURL(item.img))+'"'+responsive+' alt="Imagen ilustrativa de '+esc(item.name)+'" loading="lazy" decoding="async"></picture></div>';
 }
 function show(k=category) {
   category=k;
@@ -65,7 +73,23 @@ function bag() {
 }
 
 let snapshot=null, snapshotKey='';
+let checkoutLoad;
+function loadCheckout() {
+  if (!checkoutLoad) checkoutLoad=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='src/checkout/checkout.bundle.js';
+    script.onload=()=>window.ManoleteCheckout ? resolve() : script.onerror();
+    script.onerror=()=>{
+      script.remove();
+      checkoutLoad=null;
+      reject(new Error('No pudimos cargar el pedido. Revisa la conexión e inténtalo de nuevo.'));
+    };
+    document.head.append(script);
+  });
+  return checkoutLoad;
+}
 function checkout() {
+  loadCheckout().catch(()=>{});
   if (!cart.length) return bag();
   pop('Entrega y pago','<form id="details"><label>Tu nombre<input required name="nombre" maxlength="80"></label><label>¿Cómo lo recibes?<select name="tipo"><option>Recoger en el local</option><option>Domicilio</option></select></label><div id="place"><label>Dirección<input maxlength="160" name="dir"></label><label>Barrio<input maxlength="100" name="barrio"></label></div><label>Forma de pago<select name="pago"><option>Efectivo</option><option>Nequi</option></select></label><label>Observaciones generales<textarea name="obs" maxlength="400"></textarea></label><p class="mini">Para Nequi, espera la confirmación del restaurante antes de pagar y comparte el comprobante en el chat.</p><button class="cta wide">Revisar pedido</button><button type="button" class="wide" onclick="bag()">Volver al pedido</button></form>');
   const f=$('details');
@@ -74,8 +98,11 @@ function checkout() {
   f.elements.tipo.onchange=address;address();
   f.onsubmit=e=>{e.preventDefault();form=Object.fromEntries(new FormData(f));preview()};
 }
-function preview() {
+async function preview() {
+  const current=dialog.firstElementChild;
   try {
+    await loadCheckout();
+    if(!dialog.open || current!==dialog.firstElementChild) return;
     const key=JSON.stringify([cart,form]);
     if (!snapshot || snapshotKey!==key) {
       snapshot=window.ManoleteCheckout.makeOrder(cart,form,items);
@@ -83,13 +110,15 @@ function preview() {
     }
     pop('Finalizar pedido','<div id="checkout-root"></div>','review');
     window.ManoleteCheckout.mount($('checkout-root'),{order:snapshot,catalog:items,onEdit:checkout});
-  } catch(e) {pop('Revisa el pedido','<p role="alert">'+esc(e.message)+'</p><button class="cta wide" onclick="checkout()">Volver</button>');}
+  } catch(e) {if(!dialog.open || current!==dialog.firstElementChild) return; pop('Revisa el pedido','<p role="alert">'+esc(e.message)+'</p><button class="cta wide" onclick="checkout()">Volver</button>');}
 }
 async function recoverHandoff() {
   if (!location.hash.startsWith('#pedido=')) return;
   const hash=location.hash;
   pop('Recuperar pedido','<p role="status">Recuperando pedido temporal…</p>');
   try {
+    await loadCheckout();
+    if (!dialog.open || location.hash!==hash) return;
     const order=await window.ManoleteCheckout.recover(hash,items);
     if (!dialog.open || location.hash!==hash) return;
     pop('Pedido recuperado','<p>Revisa el pedido antes de abrir WhatsApp.</p><button id="accept-recovery" class="cta wide">Usar este pedido</button><button id="cancel-recovery" class="wide">Conservar mi carrito</button>');
@@ -111,4 +140,4 @@ $('menu-search').addEventListener('input',e=>{query=e.target.value.trim();show()
 window.addEventListener('hashchange',recoverHandoff);
 show();update();recoverHandoff();
 
-dialog.addEventListener('close',()=>{window.ManoleteCheckout.unmount();if(location.hash.startsWith('#pedido=')) history.replaceState(null,'',location.pathname+location.search);});
+dialog.addEventListener('close',()=>{window.ManoleteCheckout?.unmount();if(location.hash.startsWith('#pedido=')) history.replaceState(null,'',location.pathname+location.search);});

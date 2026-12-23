@@ -24,7 +24,7 @@ test('temporada activa, movimiento reducido y mensajes de compra',async({page})=
   await expect(page.locator('#checkout-root')).not.toBeEmpty();
 });
 test('sin temporada se conserva la portada habitual',async({page})=>{
-  await page.route('**/season-config.js',route=>route.fulfill({contentType:'text/javascript',body:'window.ManoleteSeasons={active:null,themes:{}};'}));
+  await page.route('**/season-config.js*',route=>route.fulfill({contentType:'text/javascript',body:'window.ManoleteSeasons={active:null,themes:{}};'}));
   await page.goto('/');
   await expect(page.locator('#slide-title')).toHaveText('Los grandes antojos tienen');
   await expect(page.locator('.season-trim,.season-snow,.season-song')).toHaveCount(0);

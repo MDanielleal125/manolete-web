@@ -25,7 +25,11 @@
     title.textContent = slides[0].title;
     accent.textContent = slides[0].accent;
     description.textContent = slides[0].description;
-    if (slides[0].src !== defaults[0].src) visuals.querySelector('img').src = slides[0].src;
+    if (slides[0].src !== defaults[0].src) {
+      const first=visuals.querySelector('img');
+      first.parentNode.querySelectorAll('source').forEach(source=>source.remove());
+      first.src=mediaURL(slides[0].src);
+    }
   }
   const images = [visuals.querySelector('.slider-image')];
   const loads = new Map();
@@ -47,7 +51,18 @@
       image.className = 'slider-image';
       image.alt = '';
       image.decoding = 'async';
-      visuals.appendChild(image);
+      const picture = document.createElement('picture');
+      const avif=slide.src.replace(/\.webp$/,'.avif');
+      for(const path of [avif.replace('.avif','.mobile.avif'),avif]) {
+        if(!window.mediaVersions?.[path]) continue;
+        const source=document.createElement('source');
+        source.type='image/avif';
+        if(path!==avif) source.media='(max-width: 600px) and (max-resolution: 2.5dppx)';
+        source.dataset.url=mediaURL(path);
+        picture.append(source);
+      }
+      picture.append(image);
+      visuals.append(picture);
       images.push(image);
     }
     images[index].style.setProperty('--slide-position', slide.position);
@@ -62,7 +77,10 @@
     const promise = new Promise((resolve, reject) => {
       image.addEventListener('load', resolve, { once: true });
       image.addEventListener('error', () => reject(new Error('Imagen no disponible')), { once: true });
-      if (!image.getAttribute('src') || (image.complete && image.naturalWidth === 0)) image.src = slides[index].src;
+      if (!image.getAttribute('src') || (image.complete && image.naturalWidth === 0)) {
+        image.parentNode.querySelectorAll('source[data-url]').forEach(source=>source.srcset=source.dataset.url);
+        image.src=mediaURL(slides[index].src);
+      }
     });
     loads.set(index, promise);
     promise.catch(() => loads.delete(index));
@@ -125,8 +143,7 @@
       description.textContent = slides[current].description;
       if (manual) status.textContent = 'Imagen ' + (current + 1) + ' de ' + slides.length + '. ' + slides[current].title + ' ' + slides[current].accent;
       renderControls();
-      const next = nextAvailable(current, 1);
-      if (next !== current) setTimeout(() => load(next).catch(() => {}), 3500);
+
     } catch {
       if (token !== sequence) return;
       failed.add(index);
@@ -188,9 +205,13 @@
     const now = performance.now(), delta = Math.min(now - lastTick, 200);
     lastTick = now;
     if (paused || focused || !visible || document.hidden || loading) return;
+    const previous=elapsed;
     elapsed = Math.min(duration(), elapsed + delta);
+    if(previous<3500 && elapsed>=3500 && !navigator.connection?.saveData) {
+      load(nextAvailable(current,1)).catch(()=>{});
+    }
     buttons[current].style.setProperty('--progress', String(elapsed / duration()));
     if (elapsed >= duration()) go(nextAvailable(current, 1));
   }, 100);
-  setTimeout(() => load(1).catch(() => {}), 3500);
+
 })();
