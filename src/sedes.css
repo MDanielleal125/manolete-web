@@ -17,3 +17,49 @@
 .sede-actions a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #ffcb5270;border-radius:24px;color:#ffda77;font:700 14px Arial;text-decoration:none}
 .sede-actions a:hover{background:#ffcb521c}
 @media(max-width:700px){.sedes-grid{grid-template-columns:1fr;gap:12px}.sede-art{height:74px;padding:14px 18px}.sede-body{padding:16px 18px}.sedes-intro{margin-bottom:16px}}
+
+.branch-status{display:inline-flex;align-items:center;gap:8px;color:#ffdb89;font:700 14px/1.45 Arial;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.branch-status:before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:currentColor}
+.branch-status[data-state=open]{color:#90efb9}
+.branch-status[data-state=soon]:before{animation:branchGlow 1s infinite alternate}
+.sede-art,.location-promo-photo{position:relative;isolation:isolate}
+.sede-art:first-child:not(.sede-campo){background:linear-gradient(90deg,#220709f2,#21080155)}
+.sede-art strong{text-shadow:0 2px 10px #170906}
+[data-sky=day] .location-promo-photo img{filter:brightness(1.25) saturate(.85)}
+[data-sky=sunset] .location-promo-photo img{filter:sepia(.35) saturate(1.5)}
+[data-sky=sunset] .sede-art{box-shadow:inset 0 -38px 64px #ff932741}
+[data-sky=night] .sede-art strong{color:#fff4ce;text-shadow:0 0 14px #ff981c,0 1px 4px black}
+[data-main-state=closed] .location-promo-photo img{opacity:.68}
+[data-season=diciembre] .sede-art:after,[data-anniversary] .sede-art:after{content:"";position:absolute;inset:0 0 auto;height:12px;background:radial-gradient(circle,#fff4bd 2px,#ffb82880 3px,transparent 6px) 0 0/26px 12px;animation:branchGlow 2s alternate infinite}
+[data-anniversary] .sede-art:after{content:"★   ANIVERSARIO   ★";text-align:center;font:bold 11px Arial;letter-spacing:3px;background:#ffc349;color:#231707;height:17px;line-height:17px}
+@keyframes branchGlow{to{opacity:.42}}
+.branch-tabs{display:flex;gap:6px;margin-bottom:18px}
+.branch-tabs button{border:1px solid #fff5;color:white;padding:8px 12px;min-height:44px;border-radius:25px;font:bold 14px Arial}
+.branch-tabs [aria-pressed=true]{background:#ffca50;color:#181313;border-color:transparent}
+.map-frame{position:relative}
+#visit-map canvas{transform-origin:0 0}
+#visit-map .branch-pin{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;background:none;overflow:visible;gap:2px;padding:0}
+.branch-pin img{width:38px;height:38px;border:2px solid white;background:#bd1628;border-radius:50%;animation:branchPulse 2.4s infinite}
+.branch-pin span{white-space:nowrap;font:700 11px Arial;background:#ffcf54;color:#211704;padding:4px 7px;border-radius:9px}
+@keyframes branchPulse{from{box-shadow:0 0 0 0 #ffd057a6}to{box-shadow:0 0 0 14px #ffd05700}}
+.visit-zoom,.visit-credit{z-index:2}
+#visit-card{position:relative;margin:-8px 12px 0;background:#241e1d;border:1px solid #ffcf5480;border-radius:16px;box-shadow:0 8px 24px #0004;padding:14px;z-index:1}
+#visit-card>span{display:block;font:14px/1.5 Arial;margin-block:4px}
+#visit-card .sede-actions a{font-size:13px;padding:6px 10px}
+#visit-card .sede-actions a:first-child{background:#c51427;color:white;border-color:transparent}
+#visit-nearest,#visit-coverage{font:14px/1.6 Arial;color:#ffe3a0}
+#visit-coverage summary{cursor:pointer;padding-block:10px;font-weight:bold}
+#visit-coverage a{text-decoration:underline}
+#visit-coverage p{color:#fff8ed;margin:0 0 6px}
+:is(.fx-still,.fx-hidden) :is(.branch-pin img,.sede-art:after,.branch-status:before){animation:none}
+@media(prefers-reduced-motion:reduce){.branch-pin img,.sede-art:after,.branch-status:before{animation:none!important}}
+.sede-art .branch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 47%;z-index:-2}
+.sede-art picture{position:absolute;inset:0;z-index:-1}
+.sede-art picture:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#220709ed,#21080133)}
+[data-main-state=closed] .branch-photo{filter:brightness(.65)}
+[data-sky=day] .sede-art picture:after{background:linear-gradient(90deg,#352728dd,#f4e3bc30)}
+[data-sky=sunset] .sede-art picture:after{background:linear-gradient(90deg,#381305da,#ff971831)}
+[data-sky=night] .branch-photo{filter:saturate(1.25)}
+#visit-map:has(+ #visit-card:not([hidden])){margin-bottom:0}
+@media(min-width:980px){#visit-card{margin:-26px 24px 0}#visit-map:has(+ #visit-card:not([hidden])) .visit-credit{bottom:30px}}
+@media(prefers-reduced-motion:no-preference){html:not(.fx-still) .branch-status[data-state=soon]:before{box-shadow:0 0 9px #ffcf54}}

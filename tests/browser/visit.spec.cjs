@@ -39,6 +39,10 @@ test('ubicación con permiso y sin permiso, sin almacenar coordenadas',async({pa
   }}));
   await page.goto('/#visita');
   await page.click('#visit-gps');
+  await expect(page.locator('#visit-result')).toContainText('1,07 km');
+  await expect(page.locator('#visit-card strong')).toHaveText('Campo Verde');
+  await expect(page.locator('#visit-nearest')).toContainText('La Candelaria 1,47 km');
+  await page.click('.branch-tabs [data-branch="0"]');
   await expect(page.locator('#visit-result')).toContainText('1,47 km');
   await expect(page.locator('#visit-route')).toHaveAttribute('href',/origin=6\.992096/);
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('6.992096');
@@ -58,4 +62,18 @@ test('alternativa si los datos locales no están disponibles',async({page})=>{
   await page.click('#visit-form .cta');
   await expect(page.locator('#visit-result')).toContainText('No se pudo cargar');
   await expect(page.locator('#visit-route')).toHaveAttribute('href',/origin=Calle/);
+});
+test('sedes y horario colombiano, incluido el cierre del sábado',async({page})=>{
+  await page.clock.install({time:new Date('2026-12-19T21:40:17Z')});
+  await page.goto('/#visita');
+  await expect(page.locator('.sede-body [data-hours="0"]')).toContainText('Abrimos en 00:19');
+  await expect(page.locator('.branch-pin:visible')).toHaveCount(2);
+  await page.locator('.branch-pin').nth(1).click();
+  await expect(page.locator('#visit-card')).toContainText('Horario por confirmar');
+  await expect(page.locator('#visit-waze')).toHaveAttribute('href',/ll=6\.992/);
+  await page.clock.fastForward('07:45:00');
+  await expect(page.locator('.sede-body [data-hours="0"]')).toContainText('Abierto');
+  await page.clock.fastForward('00:30:00');
+  await expect(page.locator('.sede-body [data-hours="0"]')).toContainText('Cerrado');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

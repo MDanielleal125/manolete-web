@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="src/visit/visit.css">
 <link rel="stylesheet" href="src/footer.css">
 <link rel="stylesheet" href="src/sedes.css">
-<header><a class=brand href="#inicio" aria-label="Manolete, inicio"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span class="brand-name">MANOLETE<small>Comidas rápidas</small></span></a><nav><a href="#inicio">Inicio</a><a href="#menu">La carta</a><a href="#album">Álbum</a><a href="#visita">Visítanos</a></nav><button class="cta cart" onclick="bag()"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Mi pedido <b id=count>0</b></button></header>
+<header><a class=brand href="#inicio" aria-label="Manolete, inicio"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span class="brand-name">MANOLETE<small>Comidas rápidas</small></span></a><nav><a href="#inicio">Inicio</a><a href="#menu">La carta</a><a href="#visita">Visítanos</a><a href="#album">Álbum</a></nav><button class="cta cart" onclick="bag()"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Mi pedido <b id=count>0</b></button></header>
 <section id="inicio" class="hero menu-slider" aria-label="Conoce Manolete" aria-roledescription="carrusel">
   <div class="slider-visuals" aria-hidden="true">
     <picture><source type="image/avif" media="(max-width: 600px) and (max-resolution: 2.5dppx)" srcset="img/hero_section/edificio_manolete.mobile.avif"><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img class="slider-image is-active" src="img/hero_section/edificio_manolete.webp" alt="" fetchpriority="high"></picture>
@@ -37,6 +37,103 @@
   <span class="slider-status" id="slide-status" aria-live="polite" aria-atomic="true"></span>
 </section><div class="strip"></div>
 <section id=menu><h2>¿Qué se te antoja hoy?</h2><p class=sub>Carta Manolete · Precios en pesos colombianos. Imágenes ilustrativas. Confirma disponibilidad y domicilio por WhatsApp.</p><label for="menu-search">Buscar en la carta</label><input id="menu-search" type="search" placeholder="Ej. hamburguesa, chorizo"><p id="menu-count" aria-live="polite"></p><div class=tabs id=tabs></div><div class=cards id=cards></div></section>
+
+
+<aside class="location-promo" aria-label="Encuentra Manolete">
+  <div class="location-promo-photo">
+    <picture><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img src="img/hero_section/edificio_manolete.webp" alt="Fachada de Manolete en Piedecuesta" loading="lazy" decoding="async"></picture>
+  </div>
+  <div class="location-promo-copy">
+    <p>Piedecuesta, Santander</p>
+    <h2>El sabor de tu barrio, más cerca de ti.</h2>
+    <a class="cta" href="#visita">Calcula tu ruta <span aria-hidden="true">→</span></a>
+  </div>
+</aside>
+<section class="sedes" id="sedes" aria-labelledby="sedes-title">
+  <div class="sedes-intro">
+    <p class="sedes-kicker">Manolete en Piedecuesta</p>
+    <h2 id="sedes-title">Nuestras sedes</h2>
+    <p>Encuentra la ubicación que buscas, consulta cómo llegar y comunícate con nosotros antes de tu visita.</p>
+  </div>
+  <div class="sedes-grid">
+    <article class="sede-card">
+      <div class="sede-art" aria-hidden="true"><picture><source type="image/avif" media="(max-width: 600px) and (max-resolution: 2.5dppx)" srcset="img/hero_section/edificio_manolete.mobile.avif"><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img class="branch-photo" src="img/hero_section/edificio_manolete.webp" alt="" loading="lazy"></picture><span>01</span><strong>La Candelaria</strong></div>
+      <div class="sede-body">
+        <div class="branch-status" data-hours="0"></div>
+        <h3>Manolete · La Candelaria</h3>
+        <p>Calle 14 #6A-06, La Candelaria, Piedecuesta, Santander.</p>
+        <p><b>Horario</b><br>Lunes a viernes y domingo de 5:00 p. m. a 12:00 a. m.<br>Sábado de 5:00 p. m. a 12:30 a. m.</p>
+        <div class="sede-actions"><a href="#visita" data-branch="0">Calcular ruta local →</a><a href="https://wa.me/573164669253" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+      </div>
+    </article>
+    <article class="sede-card">
+      <div class="sede-art sede-campo" aria-hidden="true"><span>02</span><strong>Campo Verde</strong></div>
+      <div class="sede-body">
+        <div class="branch-status" data-hours="1"></div>
+        <h3>Manolete · Campo Verde</h3>
+        <p>Otra opción para disfrutar de Manolete en Piedecuesta. Consulta la ubicación exacta antes de salir.</p>
+        <p><b>Referencia de directorios</b><br>Manolete Junior, Carrera 4 #1A-34, Piedecuesta. Dirección pendiente de confirmar con la sede.</p>
+        <p><b>Horario y domicilios</b><br>Consulta directamente la disponibilidad y el horario de esta sede.</p>
+        <div class="sede-actions"><a href="#visita" data-branch="1">Ver referencia en el mapa</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Manolete+Junior+Campo+Verde+Piedecuesta+Santander" target="_blank" rel="noopener noreferrer">Buscar en Maps ↗</a><a href="https://wa.me/573164669253?text=Hola%2C%20quisiera%20informaci%C3%B3n%20de%20la%20sede%20Campo%20Verde." target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div>
+      </div>
+    </article>
+  </div>
+</section>
+<script src="src/visit/branches.js"></script><section class="visit" id="visita" aria-labelledby="visit-title">
+  <div class="visit-info">
+    <div class="kicker">La Candelaria · Piedecuesta</div>
+    <h2 id="visit-title">Elige tu sede</h2>
+    <p class="visit-location">Calle 14 #6A-06, Piedecuesta, Santander</p>
+    <div class="branch-tabs"><button type="button" data-branch="0" aria-pressed="true">La Candelaria</button><button type="button" data-branch="1" aria-pressed="false">Campo Verde</button></div><form id="visit-form">
+      <input type="hidden" name="destination" value="6.9820962,-73.049309">
+      <label for="visit-origin">¿Desde dónde sales?</label>
+      <div class="visit-query">
+        <input id="visit-origin" disabled list="visit-places" placeholder="Dirección o barrio" maxlength="120" autocomplete="off" required>
+        <datalist id="visit-places"></datalist>
+        <button type="submit" class="cta" disabled>Calcular</button>
+      </div>
+      <button id="visit-gps" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>Buscar la más cercana</button>
+    </form>
+    <div id="visit-nearest"></div><div id="visit-result" role="status" aria-live="polite"></div>
+    <div id="visit-options"></div>
+    <a id="visit-route" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=6.9820962,-73.049309">Cómo llegar en Google Maps <span aria-hidden="true">↗</span></a>
+    <small>Ej. Calle 15 #5-25 o Hoyo Grande. Solo compartes tu origen con Google si abres la ruta.</small>
+  </div>
+  <div class="visit-panel">
+    <div class="map-frame"><div id="visit-map">
+      <canvas aria-label="Mapa de Piedecuesta con las sedes de Manolete. Usa el formulario para indicar tu origen."></canvas>
+      <div class="visit-zoom" hidden>
+        <button type="button" data-scale="1.6" aria-label="Acercar mapa">+</button>
+        <button type="button" data-scale="0.625" aria-label="Alejar mapa">−</button>
+        <button type="button" data-scale="0" aria-label="Centrar mapa">◎</button>
+      </div>
+      <a class="visit-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+    </div>
+    <div id="visit-card" hidden><strong></strong><span></span><div class="branch-status"></div><div class="sede-actions"><a href="#menu">Pedir</a><a href="tel:+573164669253">Llamar a central</a><a target="_blank" rel="noopener" id="visit-google">Maps</a><a target="_blank" rel="noopener" id="visit-waze">Waze</a></div></div></div><div class="visit-caption">Cargando mapa de Piedecuesta…</div><details id="visit-coverage"><summary>Zonas de domicilio</summary><p></p><a target="_blank" rel="noopener">Consultar cobertura por WhatsApp ↗</a></details>
+  </div>
+</section>
+<script>
+(() => {
+  const section=document.getElementById('visita');
+  document.querySelectorAll('[data-branch]').forEach(n=>n.addEventListener('click',()=>{document.querySelector('[data-requested]')?.removeAttribute('data-requested');n.dataset.requested='';setup()}));
+  let started=false;
+  function setup(){
+    if(started)return;
+    started=true;
+    const script=document.createElement('script');
+    script.src='src/visit/visit.js';
+    script.onerror=()=>{section.querySelector('.visit-caption').textContent='Abre Google Maps para ver la ruta.'};
+    document.head.append(script);
+  }
+  if(location.hash==='#visita'||!('IntersectionObserver' in window)){setup();return}
+  document.querySelectorAll('a[href="#visita"]').forEach(a=>a.addEventListener('click',setup,{once:true}));
+  const observer=new IntersectionObserver(entries=>{
+    if(!entries[0].isIntersecting)return;
+    observer.disconnect();setup();
+  },{rootMargin:'300px'});
+  observer.observe(section);
+})();
+</script>
 <section id="album" class="album-section" aria-labelledby="album-title">
   <div class="album-intro">
     <picture><source type="image/avif" srcset="img/album/manolete-20-anos.avif"><img class="album-cover" src="img/album/manolete-20-anos.webp" alt="Portada del álbum Manolete, 20 años, mil historias" loading="lazy"></picture>
@@ -64,100 +161,6 @@
   </div>
 </section>
 
-<aside class="location-promo" aria-label="Encuentra Manolete">
-  <div class="location-promo-photo">
-    <picture><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img src="img/hero_section/edificio_manolete.webp" alt="Fachada de Manolete en Piedecuesta" loading="lazy" decoding="async"></picture>
-  </div>
-  <div class="location-promo-copy">
-    <p>Piedecuesta, Santander</p>
-    <h2>El sabor de tu barrio, más cerca de ti.</h2>
-    <a class="cta" href="#visita">Calcula tu ruta <span aria-hidden="true">→</span></a>
-  </div>
-</aside>
-<section class="sedes" id="sedes" aria-labelledby="sedes-title">
-  <div class="sedes-intro">
-    <p class="sedes-kicker">Manolete en Piedecuesta</p>
-    <h2 id="sedes-title">Nuestras sedes</h2>
-    <p>Encuentra la ubicación que buscas, consulta cómo llegar y comunícate con nosotros antes de tu visita.</p>
-  </div>
-  <div class="sedes-grid">
-    <article class="sede-card">
-      <div class="sede-art" aria-hidden="true"><span>01</span><strong>La Candelaria</strong></div>
-      <div class="sede-body">
-        <p class="sede-tag">Sede principal</p>
-        <h3>Manolete · La Candelaria</h3>
-        <p>Calle 14 #6A-06, La Candelaria, Piedecuesta, Santander.</p>
-        <p><b>Horario</b><br>Lunes a viernes y domingo de 5:00 p. m. a 12:00 a. m.<br>Sábado de 5:00 p. m. a 12:30 a. m.</p>
-        <div class="sede-actions"><a href="#visita">Calcular ruta local →</a><a href="https://wa.me/573164669253" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
-      </div>
-    </article>
-    <article class="sede-card">
-      <div class="sede-art sede-campo" aria-hidden="true"><span>02</span><strong>Campo Verde</strong></div>
-      <div class="sede-body">
-        <p class="sede-tag">Campo Verde</p>
-        <h3>Manolete · Campo Verde</h3>
-        <p>Otra opción para disfrutar de Manolete en Piedecuesta. Consulta la ubicación exacta antes de salir.</p>
-        <p><b>Referencia de directorios</b><br>Manolete Junior, Carrera 4 #1A-34, Piedecuesta. Dirección pendiente de confirmar con la sede.</p>
-        <p><b>Horario y domicilios</b><br>Consulta directamente la disponibilidad y el horario de esta sede.</p>
-        <div class="sede-actions"><a href="https://www.google.com/maps/search/?api=1&amp;query=Manolete+Junior+Campo+Verde+Piedecuesta+Santander" target="_blank" rel="noopener noreferrer">Buscar en Maps ↗</a><a href="https://wa.me/573164669253?text=Hola%2C%20quisiera%20informaci%C3%B3n%20de%20la%20sede%20Campo%20Verde." target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div>
-      </div>
-    </article>
-  </div>
-</section>
-<section class="visit" id="visita" aria-labelledby="visit-title">
-  <div class="visit-info">
-    <div class="kicker">La Candelaria · Piedecuesta</div>
-    <h2 id="visit-title">Nos vemos en Manolete</h2>
-    <p class="visit-location">Calle 14 #6A-06, Piedecuesta, Santander</p>
-    <form id="visit-form">
-      <input type="hidden" name="destination" value="6.9820962,-73.049309">
-      <label for="visit-origin">¿Desde dónde sales?</label>
-      <div class="visit-query">
-        <input id="visit-origin" disabled list="visit-places" placeholder="Dirección o barrio" maxlength="120" autocomplete="off" required>
-        <datalist id="visit-places"></datalist>
-        <button type="submit" class="cta" disabled>Calcular</button>
-      </div>
-      <button id="visit-gps" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>Usar mi ubicación</button>
-    </form>
-    <div id="visit-result" role="status" aria-live="polite"></div>
-    <div id="visit-options"></div>
-    <a id="visit-route" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=6.9820962,-73.049309">Cómo llegar en Google Maps <span aria-hidden="true">↗</span></a>
-    <small>Ej. Calle 15 #5-25 o Hoyo Grande. Solo compartes tu origen con Google si abres la ruta.</small>
-  </div>
-  <div class="visit-panel">
-    <div id="visit-map">
-      <canvas aria-label="Mapa de Piedecuesta con Manolete en La Candelaria. Usa el formulario para indicar tu origen."></canvas>
-      <div class="visit-zoom" hidden>
-        <button type="button" data-scale="1.6" aria-label="Acercar mapa">+</button>
-        <button type="button" data-scale="0.625" aria-label="Alejar mapa">−</button>
-        <button type="button" data-scale="0" aria-label="Centrar mapa">◎</button>
-      </div>
-      <a class="visit-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
-    </div>
-    <div class="visit-caption">Cargando mapa de Piedecuesta…</div>
-  </div>
-</section>
-<script>
-(() => {
-  const section=document.getElementById('visita');
-  let started=false;
-  function setup(){
-    if(started)return;
-    started=true;
-    const script=document.createElement('script');
-    script.src='src/visit/visit.js';
-    script.onerror=()=>{section.querySelector('.visit-caption').textContent='Abre Google Maps para ver la ruta.'};
-    document.head.append(script);
-  }
-  if(location.hash==='#visita'||!('IntersectionObserver' in window)){setup();return}
-  document.querySelectorAll('a[href="#visita"]').forEach(a=>a.addEventListener('click',setup,{once:true}));
-  const observer=new IntersectionObserver(entries=>{
-    if(!entries[0].isIntersecting)return;
-    observer.disconnect();setup();
-  },{rootMargin:'300px'});
-  observer.observe(section);
-})();
-</script>
 <footer class="site-footer">
   <div class="footer-grid">
     <div class="footer-brand">
