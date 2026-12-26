@@ -271,10 +271,7 @@
   function load(){
     if(!pending)pending=Promise.all([
       import('./router.js'),
-      fetch(window.mediaURL('src/visit/piedecuesta.json')).then(response=>{
-        if(!response.ok)throw Error();
-        return response.json();
-      })
+      window.loadStreetMap()
     ]).then(([module,value])=>{
       router=module.makeRouter(value);
       data=value;

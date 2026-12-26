@@ -20,7 +20,7 @@ test('catálogo adaptable y carrito',async({page},info)=>{
   await expect(page.locator('#cards .mobile-product')).toHaveCount(1);
   await page.locator('#cards [data-add]').first().click();
   await expect(page.locator('#count')).toHaveText('1');
-  await expect(page.locator('#mobile-cart-bar')).toContainText('$30.000');
+  await expect(page.locator('#mobile-cart-bar')).toContainText('$32.000');
   await page.locator('#mobile-cart-bar').click();
   await expect(page.locator('dialog')).toContainText('Gaucha');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();

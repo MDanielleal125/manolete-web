@@ -4,7 +4,8 @@ test('visita con carga diferida y búsqueda local sin exponer la dirección',asy
   page.on('request',req=>requests.push(req.url()));
   await page.goto('/');
   expect(requests.some(u=>/visit\.js|piedecuesta\.json|maps\.google/.test(u))).toBe(false);
-  await page.click('header a[href="#visita"]');
+  await page.click('header a[href="#sedes"]');
+  await page.click('.branch-buttons [data-branch="0"]');
   await expect(page.locator('.visit-zoom')).toBeVisible();
   const origin=page.locator('#visit-origin'), submit=page.locator('#visit-form .cta');
   await origin.fill('Calle 15 #5-25');await submit.click();
@@ -40,7 +41,7 @@ test('ubicación con permiso y sin permiso, sin almacenar coordenadas',async({pa
   await page.goto('/#visita');
   await page.click('#visit-gps');
   await expect(page.locator('#visit-result')).toContainText('1,07 km');
-  await expect(page.locator('#visit-card strong')).toHaveText('Campo Verde');
+  await expect(page.locator('#visit-card strong')).toHaveText('Manolete Junior · Campo Verde');
   await expect(page.locator('#visit-nearest')).toContainText('La Candelaria 1,47 km');
   await page.click('.branch-tabs [data-branch="0"]');
   await expect(page.locator('#visit-result')).toContainText('1,47 km');
@@ -76,4 +77,17 @@ test('sedes y horario colombiano, incluido el cierre del sábado',async({page})=
   await page.clock.fastForward('00:30:00');
   await expect(page.locator('.sede-body [data-hours="0"]')).toContainText('Cerrado');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('filtrar sedes, ver detalles y ampliar el mapa de Campo Verde',async({page})=>{
+  await page.goto('/#sedes');
+  await page.click('[data-filter="1"]');
+  await expect(page.locator('.sede-card:visible')).toHaveCount(1);
+  await page.click('.sede-card:visible button');
+  await expect(page.locator('#info-1')).toBeVisible();
+  await page.click('[data-filter="all"]');
+  await expect(page.locator('.sede-card:visible')).toHaveCount(2);
+  await page.click('.mini-map [data-branch="1"]');
+  await expect(page.locator('#visit-card strong')).toHaveText('Manolete Junior · Campo Verde');
+  await expect(page.locator('#visit-card')).toContainText('aproximada');
 });

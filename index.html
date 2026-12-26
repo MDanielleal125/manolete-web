@@ -3,8 +3,8 @@
 <link rel="stylesheet" href="src/seasons/season.css">
 <link rel="stylesheet" href="src/visit/visit.css">
 <link rel="stylesheet" href="src/footer.css">
-<link rel="stylesheet" href="src/sedes.css">
-<header><a class=brand href="#inicio" aria-label="Manolete, inicio"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span class="brand-name">MANOLETE<small>Comidas rápidas</small></span></a><nav><a href="#inicio">Inicio</a><a href="#menu">La carta</a><a href="#visita">Visítanos</a><a href="#album">Álbum</a></nav><button class="cta cart" onclick="bag()"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Mi pedido <b id=count>0</b></button></header>
+<link rel="stylesheet" href="src/sedes.css?v=junior">
+<header><a class=brand href="#inicio" aria-label="Manolete, inicio"><img src="img/brand_mark/Logo_Manolete.png" alt=""><span class="brand-name">MANOLETE<small>Comidas rápidas</small></span></a><nav><a href="#inicio">Inicio</a><a href="#menu">La carta</a><a href="#sedes">Nuestras sedes</a><a href="#album">Álbum</a></nav><button class="cta cart" onclick="bag()"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Mi pedido <b id=count>0</b></button></header>
 <section id="inicio" class="hero menu-slider" aria-label="Conoce Manolete" aria-roledescription="carrusel">
   <div class="slider-visuals" aria-hidden="true">
     <picture><source type="image/avif" media="(max-width: 600px) and (max-resolution: 2.5dppx)" srcset="img/hero_section/edificio_manolete.mobile.avif"><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img class="slider-image is-active" src="img/hero_section/edificio_manolete.webp" alt="" fetchpriority="high"></picture>
@@ -39,47 +39,61 @@
 <section id=menu><h2>¿Qué se te antoja hoy?</h2><p class=sub>Carta Manolete · Precios en pesos colombianos. Imágenes ilustrativas. Confirma disponibilidad y domicilio por WhatsApp.</p><label for="menu-search">Buscar en la carta</label><input id="menu-search" type="search" placeholder="Ej. hamburguesa, chorizo"><p id="menu-count" aria-live="polite"></p><div class=tabs id=tabs></div><div class=cards id=cards></div></section>
 
 
-<aside class="location-promo" aria-label="Encuentra Manolete">
-  <div class="location-promo-photo">
-    <picture><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img src="img/hero_section/edificio_manolete.webp" alt="Fachada de Manolete en Piedecuesta" loading="lazy" decoding="async"></picture>
-  </div>
-  <div class="location-promo-copy">
-    <p>Piedecuesta, Santander</p>
-    <h2>El sabor de tu barrio, más cerca de ti.</h2>
-    <a class="cta" href="#visita">Calcula tu ruta <span aria-hidden="true">→</span></a>
-  </div>
-</aside>
 <section class="sedes" id="sedes" aria-labelledby="sedes-title">
-  <div class="sedes-intro">
-    <p class="sedes-kicker">Manolete en Piedecuesta</p>
-    <h2 id="sedes-title">Nuestras sedes</h2>
-    <p>Encuentra la ubicación que buscas, consulta cómo llegar y comunícate con nosotros antes de tu visita.</p>
+  <div class="branch-banner">
+    <canvas aria-hidden="true"></canvas>
+    <img class="burger-guide" src="src/visit/guide.svg" width="230" height="200" alt="" loading="lazy">
+    <div><p>Piedecuesta · Santander</p><h2 id="sedes-title">Visita nuestras sedes</h2>
+    <a href="#lista-sedes">Ver sedes ↓</a></div>
+  </div>
+  <div id="lista-sedes" role="group" aria-label="Filtrar sedes">
+    <button aria-pressed="true" data-filter="all">Todas</button>
+    <button aria-pressed="false" data-filter="0">La Candelaria</button>
+    <button aria-pressed="false" data-filter="1">Campo Verde</button>
   </div>
   <div class="sedes-grid">
     <article class="sede-card">
-      <div class="sede-art" aria-hidden="true"><picture><source type="image/avif" media="(max-width: 600px) and (max-resolution: 2.5dppx)" srcset="img/hero_section/edificio_manolete.mobile.avif"><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img class="branch-photo" src="img/hero_section/edificio_manolete.webp" alt="" loading="lazy"></picture><span>01</span><strong>La Candelaria</strong></div>
       <div class="sede-body">
+        <h3>La Candelaria</h3>
         <div class="branch-status" data-hours="0"></div>
-        <h3>Manolete · La Candelaria</h3>
-        <p>Calle 14 #6A-06, La Candelaria, Piedecuesta, Santander.</p>
-        <p><b>Horario</b><br>Lunes a viernes y domingo de 5:00 p. m. a 12:00 a. m.<br>Sábado de 5:00 p. m. a 12:30 a. m.</p>
-        <div class="sede-actions"><a href="#visita" data-branch="0">Calcular ruta local →</a><a href="https://wa.me/573164669253" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+        <div class="mini-map">
+          <a href="#visita" data-branch="0" aria-label="Ampliar mapa de La Candelaria"><canvas aria-hidden="true"></canvas><span class="map-drop"><img src="img/brand_mark/Logo_Manolete.png" width="43" height="43" alt=""></span><span class="expand-icon">⤢</span></a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=6.9820962,-73.049309" target="_blank" rel="noopener">Abrir en Maps ↗</a>
+        </div>
+        <p>Calle 14 #6A-06 · Piedecuesta</p>
+        <div class="branch-buttons"><button aria-expanded="false" aria-controls="info-0">Ver sede</button><a href="#visita" data-branch="0">Cómo llegar →</a></div>
+        <div id="info-0" class="branch-info" hidden><div class="location-promo-photo"><picture><source type="image/avif" srcset="img/hero_section/edificio_manolete.avif"><img src="img/hero_section/edificio_manolete.webp" alt="Fachada de Manolete en Piedecuesta" loading="lazy" decoding="async"></picture></div><b>Horario de atención</b><p>Domingo a viernes de 5:00 p. m. a medianoche. Los sábados hasta las 12:30 a. m. del domingo.</p>
+          <b>Atención de Manolete</b>
+          <a href="tel:+573164669253">+57 316 466 9253</a>
+          <a href="https://wa.me/573164669253?text=Hola%2C%20quisiera%20información%20de%20la%20sede%20La%20Candelaria" target="_blank" rel="noopener">Consultar por WhatsApp ↗</a>
+          <a href="#menu">Ver carta y precios →</a>
+        </div>
       </div>
     </article>
-    <article class="sede-card">
-      <div class="sede-art sede-campo" aria-hidden="true"><span>02</span><strong>Campo Verde</strong></div>
+    <article class="sede-card" id="junior">
       <div class="sede-body">
+        <h3>Manolete Junior</h3>
         <div class="branch-status" data-hours="1"></div>
-        <h3>Manolete · Campo Verde</h3>
-        <p>Otra opción para disfrutar de Manolete en Piedecuesta. Consulta la ubicación exacta antes de salir.</p>
-        <p><b>Referencia de directorios</b><br>Manolete Junior, Carrera 4 #1A-34, Piedecuesta. Dirección pendiente de confirmar con la sede.</p>
-        <p><b>Horario y domicilios</b><br>Consulta directamente la disponibilidad y el horario de esta sede.</p>
-        <div class="sede-actions"><a href="#visita" data-branch="1">Ver referencia en el mapa</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Manolete+Junior+Campo+Verde+Piedecuesta+Santander" target="_blank" rel="noopener noreferrer">Buscar en Maps ↗</a><a href="https://wa.me/573164669253?text=Hola%2C%20quisiera%20informaci%C3%B3n%20de%20la%20sede%20Campo%20Verde." target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div>
+        <picture class="junior-facade"><source type="image/avif" srcset="img/hero_section/junior.avif"><img loading="lazy" decoding="async" src="img/hero_section/junior.webp" alt="Fachada de Manolete Junior en Campo Verde al atardecer"></picture>
+        <div class="mini-map">
+          <a href="#visita" data-branch="1" aria-label="Ampliar mapa de Campo Verde"><canvas aria-hidden="true"></canvas><span class="map-drop"><img src="img/brand_mark/Logo_Manolete.png" width="43" height="43" alt=""></span><span class="expand-icon">⤢</span></a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Manolete+Junior+Campo+Verde+Piedecuesta+Santander" target="_blank" rel="noopener">Abrir en Maps ↗</a>
+        </div>
+        <p>Campo Verde · Cra. 4 con Calle 1A (aprox.)</p>
+        <div class="branch-buttons"><button aria-expanded="false" aria-controls="info-1">Ver sede</button><a href="#visita" data-branch="1">Cómo llegar →</a></div>
+        <div id="info-1" class="branch-info" hidden><b>Antes de salir</b><p>El marcador indica un cruce de referencia en Campo Verde. Confirma por WhatsApp la dirección exacta, los horarios y los domicilios.</p>
+          <b>Atención de Manolete</b>
+          <a href="tel:+573164669253">+57 316 466 9253</a>
+          <a href="https://wa.me/573164669253?text=Hola%2C%20quisiera%20información%20de%20la%20sede%20Campo%20Verde" target="_blank" rel="noopener">Consultar por WhatsApp ↗</a>
+          <a href="#menu">Ver carta y precios →</a>
+        </div>
       </div>
     </article>
   </div>
+  <div class="map-source">Mapas © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
 </section>
-<script src="src/visit/branches.js"></script><section class="visit" id="visita" aria-labelledby="visit-title">
+
+<script src="src/visit/branches.js"></script><script src="src/visit/previews.js"></script><section class="visit" id="visita" aria-labelledby="visit-title">
   <div class="visit-info">
     <div class="kicker">La Candelaria · Piedecuesta</div>
     <h2 id="visit-title">Elige tu sede</h2>
@@ -197,4 +211,4 @@
   </div>
   <div class="footer-bottom"><span>© Manolete · Piedecuesta, Colombia</span><a href="#menu">Ver la carta ↑</a></div>
 </footer>
-<dialog id=d></dialog><script src="src/menu-data.js" defer></script><script src="src/menu-customizations.js" defer></script><script src="src/checkout/config.js" defer></script><!-- media-versions --><script src="src/adaptive-mobile.js?v=carta-3" defer></script><script src="src/seasons/season-config.js?v=navidad19" defer></script><script src="src/seasons/season-manager.js" defer></script><script src="src/music/playlist.js?v=navidad19" defer></script><script src="src/seasons/pine.js" defer></script><script src="src/seasons/christmas-effects.js" defer></script><script src="src/seasons/season-theme.js" defer></script><script src="src/app.js?v=season" defer></script><script src="src/hero-slider.js?v=season" defer></script><script src="src/music/player.js?v=duo" defer></script><script src="src/music/album.js?v=duo" defer></script></html>
+<dialog id=d></dialog><script src="src/menu-data.js?v=oficial1" defer></script><script src="src/menu-customizations.js" defer></script><script src="src/checkout/config.js" defer></script><!-- media-versions --><script src="src/adaptive-mobile.js?v=carta-3" defer></script><script src="src/seasons/season-config.js?v=navidad19" defer></script><script src="src/seasons/season-manager.js" defer></script><script src="src/music/playlist.js?v=navidad19" defer></script><script src="src/seasons/pine.js" defer></script><script src="src/seasons/christmas-effects.js" defer></script><script src="src/seasons/season-theme.js" defer></script><script src="src/app.js?v=season" defer></script><script src="src/hero-slider.js?v=junior" defer></script><script src="src/music/player.js?v=duo" defer></script><script src="src/music/album.js?v=duo" defer></script></html>

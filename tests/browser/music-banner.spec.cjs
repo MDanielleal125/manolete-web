@@ -42,13 +42,13 @@ test('navegación y tarjetas de la carta',async({page},info)=>{
   await page.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  await expect(page.locator('header nav a')).toHaveText(['Inicio','La carta','Álbum','Visítanos']);
+  await expect(page.locator('header nav a')).toHaveText(['Inicio','La carta','Nuestras sedes','Álbum']);
   await page.click('header a[href="#menu"]');
   await page.waitForTimeout(900);
   if(info.project.name==='desktop-chromium')await page.screenshot({path:'docs/screenshots/carta-celular.png'});
   await page.click('[data-group="3"]');
   await expect(page.locator('#cards')).toContainText('Papas Locas');
-  for(const id of ['album','visita','inicio']){
+  for(const id of ['album','sedes','inicio']){
     await page.click('header nav a[href="#'+id+'"]');
     await expect(page.locator('#'+id)).toBeInViewport();
   }

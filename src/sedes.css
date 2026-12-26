@@ -1,37 +1,10 @@
-.sedes{background:#181517;color:#fff8ed;padding:clamp(36px,6vw,84px) max(5%,calc((100vw - 1200px)/2));border-top:3px solid #cf152c}
-.sedes-intro{max-width:680px;margin-bottom:24px}
-.sedes-kicker,.sede-tag{color:#ffcb52;text-transform:uppercase;letter-spacing:.12em;font:700 12px/1.5 Arial}
-.sedes h2{font-size:clamp(38px,5vw,68px);line-height:1;margin:8px 0 12px}
-.sedes-intro>p:last-child,.sede-body p{line-height:1.55;color:#e7dcd5}
-.sedes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.sede-card{border:1px solid #ffffff26;border-radius:18px;overflow:hidden;background:#242023}
-.sede-art{height:110px;display:flex;align-items:center;gap:16px;padding:20px 24px;background:linear-gradient(110deg,#52121c,#aa1829);color:#ffe5a3}
-.sede-art span{font:700 24px Arial;opacity:.8}
-.sede-art strong{font-size:clamp(24px,3vw,40px);line-height:1}
-.sede-campo{background:linear-gradient(110deg,#19352a,#386346)}
-.sede-body{padding:20px 24px 24px}
-.sede-body h3{font-size:clamp(22px,2.4vw,32px);margin:5px 0 12px}
-.sede-body p{margin:0 0 14px;font-size:15px}
-.sede-body .sede-tag{color:#ffcb52;font-size:12px;margin:0}
 .sede-actions{display:flex;flex-wrap:wrap;gap:8px}
 .sede-actions a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #ffcb5270;border-radius:24px;color:#ffda77;font:700 14px Arial;text-decoration:none}
 .sede-actions a:hover{background:#ffcb521c}
-@media(max-width:700px){.sedes-grid{grid-template-columns:1fr;gap:12px}.sede-art{height:74px;padding:14px 18px}.sede-body{padding:16px 18px}.sedes-intro{margin-bottom:16px}}
-
 .branch-status{display:inline-flex;align-items:center;gap:8px;color:#ffdb89;font:700 14px/1.45 Arial;font-variant-numeric:tabular-nums;margin-bottom:6px}
 .branch-status:before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:currentColor}
 .branch-status[data-state=open]{color:#90efb9}
 .branch-status[data-state=soon]:before{animation:branchGlow 1s infinite alternate}
-.sede-art,.location-promo-photo{position:relative;isolation:isolate}
-.sede-art:first-child:not(.sede-campo){background:linear-gradient(90deg,#220709f2,#21080155)}
-.sede-art strong{text-shadow:0 2px 10px #170906}
-[data-sky=day] .location-promo-photo img{filter:brightness(1.25) saturate(.85)}
-[data-sky=sunset] .location-promo-photo img{filter:sepia(.35) saturate(1.5)}
-[data-sky=sunset] .sede-art{box-shadow:inset 0 -38px 64px #ff932741}
-[data-sky=night] .sede-art strong{color:#fff4ce;text-shadow:0 0 14px #ff981c,0 1px 4px black}
-[data-main-state=closed] .location-promo-photo img{opacity:.68}
-[data-season=diciembre] .sede-art:after,[data-anniversary] .sede-art:after{content:"";position:absolute;inset:0 0 auto;height:12px;background:radial-gradient(circle,#fff4bd 2px,#ffb82880 3px,transparent 6px) 0 0/26px 12px;animation:branchGlow 2s alternate infinite}
-[data-anniversary] .sede-art:after{content:"★   ANIVERSARIO   ★";text-align:center;font:bold 11px Arial;letter-spacing:3px;background:#ffc349;color:#231707;height:17px;line-height:17px}
 @keyframes branchGlow{to{opacity:.42}}
 .branch-tabs{display:flex;gap:6px;margin-bottom:18px}
 .branch-tabs button{border:1px solid #fff5;color:white;padding:8px 12px;min-height:44px;border-radius:25px;font:bold 14px Arial}
@@ -51,15 +24,75 @@
 #visit-coverage summary{cursor:pointer;padding-block:10px;font-weight:bold}
 #visit-coverage a{text-decoration:underline}
 #visit-coverage p{color:#fff8ed;margin:0 0 6px}
-:is(.fx-still,.fx-hidden) :is(.branch-pin img,.sede-art:after,.branch-status:before){animation:none}
-@media(prefers-reduced-motion:reduce){.branch-pin img,.sede-art:after,.branch-status:before{animation:none!important}}
-.sede-art .branch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 47%;z-index:-2}
-.sede-art picture{position:absolute;inset:0;z-index:-1}
-.sede-art picture:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#220709ed,#21080133)}
-[data-main-state=closed] .branch-photo{filter:brightness(.65)}
-[data-sky=day] .sede-art picture:after{background:linear-gradient(90deg,#352728dd,#f4e3bc30)}
-[data-sky=sunset] .sede-art picture:after{background:linear-gradient(90deg,#381305da,#ff971831)}
-[data-sky=night] .branch-photo{filter:saturate(1.25)}
-#visit-map:has(+ #visit-card:not([hidden])){margin-bottom:0}
+:is(.fx-still,.fx-hidden) :is(.branch-pin img,.branch-banner:after,.branch-status:before){animation:none}
+@media(prefers-reduced-motion:reduce){.branch-pin img,.branch-banner:after,.branch-status:before{animation:none!important}}
+[data-main-state=closed] .location-promo-photo img{filter:brightness(.65)}
+[data-sky=night] .location-promo-photo img{filter:saturate(1.25)}
 @media(min-width:980px){#visit-card{margin:-26px 24px 0}#visit-map:has(+ #visit-card:not([hidden])) .visit-credit{bottom:30px}}
 @media(prefers-reduced-motion:no-preference){html:not(.fx-still) .branch-status[data-state=soon]:before{box-shadow:0 0 9px #ffcf54}}
+
+@media(max-width:1023px){header nav{grid-template-columns:1fr 1.05fr 1.9fr .9fr}header nav a{white-space:nowrap;font-size:clamp(11px,3.4vw,14px)}}
+#sedes{background:#fffcf7;color:#261714;padding:56px 5% 30px;--cherry:#c41028}
+#sedes [hidden]{display:none!important}
+.branch-banner,.mini-map{position:relative;isolation:isolate;background:#e9edea}
+.branch-banner{margin:auto;max-width:1150px;display:flex;justify-content:space-between;align-items:center;border-radius:26px;box-shadow:0 5px 18px #38230a26;padding:0 8% 0 5%;height:clamp(168px,17vw,212px)}
+#sedes canvas,.branch-banner:before{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:-2}
+.branch-banner:before{content:"";background:linear-gradient(100deg,#fffcf125,#fff9ebeb 72%);z-index:-1}
+[data-sky=sunset] #sedes .branch-banner:before{background:linear-gradient(110deg,#ffdf9622,#ffedcced)}
+[data-sky=night] #sedes .branch-banner:before{background:linear-gradient(110deg,#1715168a,#281816f7 75%)}
+[data-sky=night] .branch-banner{color:white}
+.burger-guide{position:relative;z-index:1;height:118%;width:34%;object-fit:contain;filter:drop-shadow(0 7px 2px #37170224)}
+.branch-banner>div{text-align:center}
+.branch-banner p{font:bold 12px Arial;text-transform:uppercase;letter-spacing:.15em;margin:0}
+#sedes h2{font:normal clamp(32px,4.5vw,64px)/1 B,Impact,sans-serif;color:#ffbf25;text-transform:uppercase;-webkit-text-stroke:1px #451b12;text-shadow:1px 3px #451b12;margin:8px 0 16px}
+.branch-banner a,#lista-sedes button,.branch-buttons>*{display:inline-flex;font:700 14px Arial;border:1.5px solid var(--cherry);border-radius:30px;color:var(--cherry);padding:8px 20px;min-height:44px}
+.branch-banner a,#lista-sedes [aria-pressed=true],.branch-buttons button,#lista-sedes button:hover{background:var(--cherry);color:white}
+#lista-sedes,.branch-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#lista-sedes{margin:42px 0 24px}
+.sedes-grid{display:flex;align-items:start;justify-content:center;gap:24px;max-width:1000px;margin:auto}
+.sede-card{flex:1;max-width:500px;min-width:0;border:1px solid #dbc4ba;background:white;box-shadow:0 5px 15px #3118040b;border-radius:22px;overflow:hidden}
+.sede-body{text-align:center;padding:22px}
+#sedes h3{font:normal 34px/1.1 B,Impact,sans-serif;margin:0 0 6px;text-transform:uppercase}
+.sede-body .branch-status{color:#80440c;margin-bottom:16px;font-size:13px}
+.sede-body [data-state=open]{color:#17643c}
+.mini-map{border-radius:14px;height:clamp(174px,17vw,214px);overflow:hidden}
+.mini-map a:first-child{position:absolute;inset:0}
+.map-drop{background:var(--cherry);border-radius:50% 50% 50% 0;transform:translateY(-10px) rotate(-45deg);border:3px solid white;box-shadow:-3px 4px 8px #49110544;padding:4px}
+.map-drop img{display:block;transform:rotate(45deg)}
+.expand-icon,.mini-map a:last-child{position:absolute;padding:9px 12px;background:white;box-shadow:0 2px 6px #351a1322;border-radius:9px}
+.expand-icon{bottom:10px;right:10px;font-size:20px}
+.mini-map a:last-child{top:10px;left:10px;color:#175590;font-size:13px}
+.sede-body p{font:15px/1.5 Arial;color:#51403a;margin:16px 0}
+.branch-info{border-top:1px solid #eddcd4;margin-top:20px;padding-top:18px;text-align:left;scroll-margin-bottom:85px}
+.branch-info a{color:var(--cherry);justify-content:start;min-height:42px;font-size:15px}
+.branch-info .location-promo-photo{border-radius:14px;margin-bottom:16px}
+.map-source,.map-source a{font:12px Arial;text-align:center;display:block;margin-top:15px}
+.map-source a{display:inline;text-decoration:underline}
+[data-season=diciembre] .branch-banner:after,[data-anniversary] .branch-banner:after{content:"";position:absolute;top:0;left:7%;right:7%;height:12px;background:radial-gradient(circle,#ffbc26 2px,#ffbd4055 4px,transparent 6px) 0 0/28px 12px}
+[data-anniversary] .branch-banner:after{content:"★ ANIVERSARIO ★";text-align:center;font:bold 12px Arial;background:#ffc640;height:16px;color:#261714}
+@media(prefers-reduced-motion:no-preference){
+html:not(.fx-still,.fx-hidden) .branch-banner:after{animation:branchGlow 2s infinite alternate}
+html:not(.fx-still) .branch-banner:hover .burger-guide{transform:rotate(-5deg) translateY(-5px)}
+html:not(.fx-still) .sede-card:hover{border-color:var(--cherry);box-shadow:0 10px 27px #38150617}
+html:not(.fx-still) .mini-map:has(a:first-child:hover) canvas{transform:scale(1.13)}
+.burger-guide,.mini-map canvas,.sede-card{transition:transform .5s,border-color .3s,box-shadow .3s}
+}
+@media(max-width:700px){
+#sedes{padding:32px 4% 20px}.sedes-grid{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px}.sede-card{width:100%}
+.branch-banner{padding:0 3% 0 0;height:160px;border-radius:18px}.burger-guide{width:40%}
+.branch-banner>div{width:60%}.branch-banner p{font-size:10px;letter-spacing:.06em}
+#sedes h2{font-size:clamp(25px,7.4vw,34px);text-wrap:balance;margin:7px 0 10px;-webkit-text-stroke:.5px #451b12;text-shadow:1px 2px #451b12}
+#lista-sedes{gap:5px;margin:22px 0 16px}#lista-sedes button,.branch-buttons>*{font-size:clamp(12px,3.3vw,14px);padding-inline:clamp(8px,2.6vw,15px)}
+.sede-body{padding:16px 12px}.sede-body p{font-size:14px}
+}
+#inicio .actions a[hidden]{display:none}
+#inicio .junior-image{object-position:center 64%;width:55%;left:auto;right:0;mask-image:linear-gradient(90deg,transparent,#000 26%)}
+.junior-facade{display:block;position:relative;border-radius:14px;overflow:hidden;background:#2b1712}
+.junior-facade img{width:100%;height:clamp(230px,25vw,315px);object-fit:cover;object-position:center 65%;display:block}
+#junior .mini-map{margin-top:8px;height:140px}
+@media(min-width:701px){
+  #sedes .sede-card:first-child .mini-map{height:calc(clamp(230px,25vw,315px) + 148px)}
+}
+@media(max-width:1023px){
+  #inicio .junior-image{width:100%;mask-image:none;object-position:center 65%}
+}

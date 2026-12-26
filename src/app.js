@@ -7,7 +7,7 @@ const cats = ['Todo','Hamburguesas','Perros','Papas','Desgranados','Carnes y pic
 const dialog = $('d');
 const storageKey = 'manolete-carta-v2';
 let cart = [], category = window.ManoleteLayout?.isMobile() ? 1 : 0, query = '', form = {};
-try { cart = (JSON.parse(localStorage.getItem(storageKey)) || []).filter(x => items[x.id] && Number.isInteger(x.q) && x.q > 0 && (!items[x.id].opts || items[x.id].opts[x.opt])); } catch {}
+try { cart = (JSON.parse(localStorage.getItem(storageKey)) || []).filter(x => items[x.id] && items[x.id].available!==false && Number.isInteger(x.q) && x.q > 0 && options(items[x.id])[x.opt]); } catch {}
 function options(item) { return item.opts || [['Única',item.price]]; }
 function price(x) { return options(items[x.id])[x.opt][1]; }
 function total() { return cart.reduce((sum,x) => sum + price(x)*x.q,0); }
@@ -33,7 +33,7 @@ function show(k=category) {
   category=k;
   $('tabs').innerHTML=cats.map((n,i)=>'<button type="button" data-cat="'+i+'" class="'+(i===k?'on':'')+'" aria-pressed="'+(i===k)+'">'+esc(n)+'</button>').join('');
   const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  let found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k]) && norm(item.name+' '+item.desc).includes(norm(query)));
+  let found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k]) && norm(item.name+' '+item.desc+' '+(item.opts||[]).map(o=>o[0]).join(' ')).includes(norm(query)));
   found=window.ManoleteLayout?.filter(found) || found;
   window.ManoleteLayout?.apply();
   $('menu-count').textContent=found.length+' productos';
@@ -48,6 +48,7 @@ function pop(title,body,context) {
 }
 let selected=0, quantity=1;
 function pick(id) {
+  if(!items[id] || items[id].available===false)return;
   selected=id; quantity=1;
   const item=items[id];
   pop(item.name,photo(item)+'<p>'+esc(item.desc)+'</p><form id="pick-form"><label>Presentación<select id="variant">'+options(item).map(([n,p],i)=>'<option value="'+i+'">'+esc(n)+' · '+cash(p)+'</option>').join('')+'</select></label>'+window.ManoleteCustomizations.render(item,esc)+'<label>Otras indicaciones<textarea id="note" maxlength="240" placeholder="Escribe aquí cualquier otra indicación"></textarea></label><div class="row"><div class="qty"><button type="button" id="minus">−</button><b id="qty-val">1</b><button type="button" id="more">+</button></div><b id="pick-total"></b></div><button class="cta wide">Agregar al pedido</button></form>');

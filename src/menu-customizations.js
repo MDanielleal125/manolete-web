@@ -17,6 +17,7 @@ window.ManoleteCustomizations = (() => {
         labels = ['Sin tártara','Sin queso','Sin tocineta'];
         break;
       case 'Carnes y picadas':
+        if(has(/tacolete/))return ['Sin queso'];
         labels = [
           ...(has(/ensalada/) ? ['Sin ensalada'] : []),
           ...(has(/chatas?|carne|cerdo|picada/) ? ['Carne bien asada','Carne 3/4'] : []),

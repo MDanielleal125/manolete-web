@@ -9,6 +9,7 @@
   ];
   const season = window.ManoleteSeason;
   const slides = defaults.map((slide, i) => ({...slide, ...season?.slides?.[i]}));
+  slides.splice(2,0,{src:'img/hero_section/junior.webp', title:'Manolete', accent:'Junior', description:'Nos vemos en Campo Verde. Conoce nuestra otra sede en Piedecuesta.',position:'center 66%',junior:true});
   const root = document.querySelector('.menu-slider');
   if (!root) return;
   const find = id => root.querySelector('#' + id);
@@ -48,7 +49,7 @@
     dots.appendChild(button);
     if (index > 0) {
       const image = document.createElement('img');
-      image.className = 'slider-image';
+      image.className = slide.junior ? 'slider-image junior-image' : 'slider-image';
       image.alt = '';
       image.decoding = 'async';
       const picture = document.createElement('picture');
@@ -138,6 +139,13 @@
           }, 1100);
         }
       }
+      const junior=slides[current].junior;
+      const link=root.querySelector('.actions .cta');
+      link.href=junior?'#junior':'#menu';
+      link.textContent=junior?'Ver sede':'Explorar menú';
+      const route=root.querySelector('.actions a:last-child');
+      route.href=junior?'#junior':'#visita';
+      route.hidden=!!junior;
       title.textContent = slides[current].title;
       accent.textContent = slides[current].accent;
       description.textContent = slides[current].description;

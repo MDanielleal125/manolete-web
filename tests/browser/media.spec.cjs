@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 
-test('carga ligera, cinco fotos y checkout diferido', async({page})=>{
+test('carga ligera, seis fotos y checkout diferido', async({page})=>{
   await page.addInitScript(()=>sessionStorage.setItem('manolete-silent','1'));
   const urls=[];
   page.on('request',r=>urls.push(r.url()));
@@ -8,7 +8,7 @@ test('carga ligera, cinco fotos y checkout diferido', async({page})=>{
   await page.evaluate(()=>document.fonts.ready);
   expect(urls.some(url=>url.includes('checkout.bundle.js') || url.includes('.mp3'))).toBe(false);
   expect(urls.some(url=>url.includes('.woff2'))).toBe(true);
-  for(let i=0;i<5;i++){
+  for(let i=0;i<6;i++){
     await page.locator('.slider-dot').nth(i).evaluate(el=>el.click());
     await expect.poll(()=>page.locator('.slider-image').nth(i).evaluate(img=>
       img.classList.contains('is-active') && img.complete && img.naturalWidth>0)).toBe(true);

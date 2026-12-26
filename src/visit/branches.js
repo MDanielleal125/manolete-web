@@ -4,7 +4,7 @@
   const anniversary=null; // MM-DD
   const branches=window.manoleteBranches=[
     {name:'La Candelaria',address:'Calle 14 #6A-06',xy:[0,0],hours:[1440,1440,1440,1440,1440,1440,1470],opens:1020,zones:[]},
-    {name:'Campo Verde',address:'Cra. 4 con Calle 1A · referencia aproximada',xy:[-780,1128],hours:null,zones:[]}
+    {name:'Manolete Junior · Campo Verde',address:'Cra. 4 con Calle 1A · referencia aproximada',xy:[-780,1128],hours:null,zones:[]}
   ];
   const clock=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
   const pad=n=>String(n).padStart(2,'0');

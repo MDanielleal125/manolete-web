@@ -96,7 +96,7 @@ window.ManoleteLayout = (() => {
     $('back-categories').onclick=back;
     document.querySelectorAll('header a[href="#menu"],.hero a[href="#menu"]').forEach(link=>{
       link.addEventListener('click',e=>{
-        if(isMobile() && menu.classList.contains('browsing')){e.preventDefault();back();}
+        if(link.hash==='#menu' && isMobile() && menu.classList.contains('browsing')){e.preventDefault();back();}
       });
     });
     window.addEventListener('hashchange',()=>{if(isMobile())route();});
