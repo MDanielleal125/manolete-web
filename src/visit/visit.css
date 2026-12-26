@@ -1,0 +1,38 @@
+#visita{--accent:var(--season-yellow,#ffcd51);--pin:#d62332;grid-template-columns:minmax(0, .94fr) minmax(0,1.06fr);gap:5%;padding-block:60px;color:#fff8ed}
+#visita [hidden]{display:none!important}
+#visita h2{font-size:clamp(38px,4.3vw,72px);line-height:1;margin:14px 0 9px;text-wrap:balance}
+#visita .kicker,#visit-gps,#visit-route,#visit-result strong{color:var(--accent)}
+#visita .visit-location{font-size:16px;line-height:1.5;margin-bottom:22px;color:#f7eadc}
+#visit-form label{display:block;font:bold 15px Arial;margin:0 0 8px}
+.visit-query{display:flex;align-items:center;padding:4px;border-radius:14px;gap:3px;background:#fffaf2}
+.visit-query:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+#visit-origin{width:100%;min-width:0;margin:0;padding:10px;border:0;outline:none;background:none;color:#1a1715;font:16px Arial}
+#visita .visit-query .cta{font:700 14px Arial;border-radius:11px;background:var(--accent);color:#191412;min-height:44px;padding:0 17px;box-shadow:none}
+#visit-gps,#visit-route{min-height:44px;display:inline-flex;gap:8px;font-size:14px}
+#visit-gps svg{width:18px;height:18px}
+#visit-route{color:white;text-underline-offset:5px;text-decoration:underline}
+#visit-route span{font-size:19px}
+#visita small,.visit-caption{display:block;color:#e0dfd3;font:12px/1.5 Arial}
+#visit-result:not(:empty){margin:6px 0 1px;padding:12px 14px;border-left:3px solid var(--accent);background:#0003;border-radius:0 10px 10px 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#visit-result strong{display:block;font-size:19px}
+#visit-options button{font-size:14px;text-align:left;padding:9px 12px;border:1px solid #ffffff50;border-radius:12px;margin:7px 0}
+#visit-map{height:clamp(355px,32vw,515px);position:relative;overflow:hidden;background:#102521;border:1px solid #fff4c547;border-radius:22px;box-shadow:0 14px 38px #0003}
+#visit-map canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+#visit-map .visit-credit{position:absolute;bottom:0;right:0;background:#10231eee;color:white;font:11px Arial;padding:6px 9px}
+.visit-zoom{position:absolute;top:12px;right:12px;display:grid;gap:2px;box-shadow:0 2px 12px #0004;border-radius:12px;overflow:hidden}
+.visit-zoom button{height:40px;width:40px;background:#fffbf2;color:#172620;font:700 22px Arial}
+.visit-zoom button:hover{background:var(--accent)}
+.visit-caption{margin:10px 0 0 3px}
+@media(max-width:860px){
+  #visita{grid-template-columns:minmax(0,1fr);gap:22px;padding-block:38px}
+  #visit-map{height:clamp(265px,65vw,380px)}
+  #visita h2{font-size:clamp(32px,8.9vw,46px)}
+  #visita .visit-query .cta{padding:0 12px}
+  #visita .visit-location{font-size:14px;margin-bottom:18px}
+}
+@media(max-width:390px){#visit-origin{padding-inline:6px}#visita .visit-query .cta{padding:0 9px;font-size:13px}}
+
+.visit-summary{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:5px}
+.visit-summary button{border:1px solid #ffcd5188;color:var(--accent);border-radius:30px;font-size:13px;padding:8px 12px;min-height:38px}
+.visit-summary button:hover{background:#ffffff14}
+.visit-streets{color:#fff;font-weight:700;margin:4px 0 6px;line-height:1.55}

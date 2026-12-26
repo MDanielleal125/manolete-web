@@ -36,7 +36,7 @@ function fingerprint(dir){
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
    const file=path.join(dir,entry.name);
    if(entry.isDirectory()) fingerprint(file);
-   else if(/\.(webp|avif|woff2|mp3)$/.test(file)){
+   else if(entry.name==='piedecuesta.json'||/\.(webp|avif|woff2|mp3)$/.test(file)){
      versions[path.relative(out,file).split(path.sep).join('/')]=createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,16);
    }
  }
