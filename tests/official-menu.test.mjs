@@ -25,3 +25,17 @@ test('pedido con productos nuevos y opciones para WhatsApp',()=>{
   const text=message(order,catalog);
   for(const name of ['La Crush','Tacolete de res','Frutos rojos','Club Colombia','Miel mostaza'])assert.ok(text.includes(name));
 });
+test('los complementos se calculan por unidad y sobreviven al QR',async()=>{
+  const {seal,unseal}=await import('../src/checkout/core.mjs');
+  const extras=[{id:33,q:1,opt:0},{id:35,q:1,opt:0},{id:40,q:1,opt:1}];
+  const build=parts=>makeOrder([{id:0,opt:0,q:2,extras:parts},{id:0,opt:0,q:1}],{nombre:'Prueba',tipo:'Recoger en el local',pago:'Efectivo'},catalog);
+  const order=build(extras);
+  assert.equal(order.subtotal,154000);
+  const {record,token,key}=await seal(order,catalog);
+  const restored=await unseal(record,token,key,catalog);
+  assert.deepEqual(restored,order);
+  assert.match(message(restored,catalog),/Complementos por unidad: 1 × Carne de hamburguesa 130 g, 1 × Queso fundido extra, 1 × Porción de papa francesa \(Grande\)/);
+  for(const invalid of [{id:0,q:1,opt:0},{id:33,q:21,opt:0},{id:35,q:-1,opt:0},{id:40,q:1,opt:2}])
+    assert.throws(()=>build([invalid]));
+  assert.throws(()=>build([extras[0],extras[0]]));
+});

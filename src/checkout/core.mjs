@@ -2,6 +2,24 @@ export const TTL_MS = 15 * 60 * 1000;
 export const MAX_LINES = 50;
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 export const variants = item => item.opts || [['Única', item.price]];
+export function extraLabel(extra,catalog){
+  const item=catalog[extra.id];
+  return extra.q+' × '+item.name+(item.opts?' ('+variants(item)[extra.opt][0]+')':'');
+}
+function normalizeExtras(extras,item,catalog){
+  if(extras===undefined)return [];
+  const seen=new Set();
+  if(!Array.isArray(extras)||extras.length>MAX_LINES||['Adicionales','Bebidas'].includes(item.cat))
+    throw Error('Complementos no válidos.');
+  return extras.map(({id,opt,q})=>{
+    const product=catalog[id], key=id+'-'+opt;
+    if(!Number.isInteger(id)||product?.cat!=='Adicionales'||product.available===false||product.id!==id||
+       !Number.isInteger(opt)||!variants(product)[opt]||!Number.isInteger(q)||q<1||q>20||seen.has(key))
+      throw Error('Revisa los complementos del pedido.');
+    seen.add(key);
+    return {id,opt,q};
+  });
+}
 export function normalizeLines(lines, catalog) {
   if (!Array.isArray(lines) || !lines.length || lines.length > MAX_LINES) throw Error('El pedido debe tener entre 1 y 50 líneas.');
   return lines.map(line => {
@@ -9,7 +27,8 @@ export function normalizeLines(lines, catalog) {
     const item = catalog[id];
     if (!Number.isInteger(id) || !item || item.available === false || item.id !== id || !Number.isInteger(opt) || !variants(item)[opt] ||
         !Number.isInteger(q) || q < 1 || q > 20 || (line.n && String(line.n).length > 400)) throw Error('Hay un producto o cantidad inválidos.');
-    return {id, opt, q, n:clean(line.n,400)};
+    const extras=normalizeExtras(line.extras,item,catalog);
+    return {id, opt, q, n:clean(line.n,400),...(extras.length?{extras}:{})};
   });
 }
 export function makeOrder(lines, details, catalog, id = crypto.randomUUID(), date = new Date().toISOString()) {
@@ -19,7 +38,10 @@ export function makeOrder(lines, details, catalog, id = crypto.randomUUID(), dat
   const barrio = tipo === 'Domicilio' ? clean(details.barrio,100) : '';
   if (!nombre || !['Recoger en el local','Domicilio'].includes(tipo) || !['Efectivo','Nequi'].includes(pago) ||
       (tipo === 'Domicilio' && (!dir || !barrio))) throw Error('Completa los datos de entrega y pago.');
-  const subtotal = lines.reduce((sum,l) => sum + variants(catalog[l.id])[l.opt][1] * l.q,0);
+  const subtotal = lines.reduce((sum,l)=>{
+    const extraCost=(l.extras||[]).reduce((a,e)=>a+variants(catalog[e.id])[e.opt][1]*e.q,0);
+    return sum+(variants(catalog[l.id])[l.opt][1]+extraCost)*l.q;
+  },0);
   return {version:1,id,date,lines,subtotal,details:{nombre,tipo,pago,dir,barrio,obs:clean(details.obs,400)}};
 }
 export function validateOrder(order,catalog) {
@@ -41,7 +63,8 @@ export function message(order,catalog) {
     'Productos:',
     ...o.lines.map(l => {
       const item=catalog[l.id], variant=variants(item)[l.opt][0];
-      return (item.cat==='Adicionales'?'Adicional: ':'')+l.q+' × '+item.name+(variant !== 'Única' ? ' ('+variant+')' : '')+(l.n ? ' · '+l.n : '');
+      return (item.cat==='Adicionales'?'Adicional: ':'')+l.q+' × '+item.name+(variant !== 'Única' ? ' ('+variant+')' : '')+(l.n ? ' · '+l.n : '')+
+        (l.extras?.length?'\n  Complementos por unidad: '+l.extras.map(e=>extraLabel(e,catalog)).join(', '):'');
     }),
     'Subtotal: '+cop(o.subtotal)+' COP', 'Pago: '+d.pago,
     ...(d.obs ? ['Observaciones: '+d.obs] : []),

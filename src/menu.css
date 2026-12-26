@@ -26,3 +26,66 @@ dialog .menu-photo{max-height:260px;aspect-ratio:1.6;margin:15px 0}
 .checkout-qr{display:grid;place-items:center;background:white;border:1px solid #e0d0c5;border-radius:14px;padding:12px;margin:14px auto;max-width:292px}
 .checkout-qr svg{display:block;width:100%;height:auto;max-width:260px;stroke:none}
 .checkout-panel .wide{margin-top:12px}
+
+/* Ficha de producto y selector de complementos */
+#d:has(#pick-form){padding:0;background:#fffcf6;overscroll-behavior:contain;scroll-padding-block:65px 94px;scrollbar-width:thin}
+#d:has(#pick-form)>.row{position:sticky;top:0;z-index:4;padding:13px 20px;background:#fffcf6;border-bottom:1px solid #efe7dc}
+#d:has(#pick-form) h3{font:normal 28px/1.05 B,Impact,sans-serif;text-transform:uppercase}
+#d:has(#pick-form) .close{width:37px;height:37px;background:#f6ebe5;color:#b5162b}
+#pick-form [hidden]{display:none!important}
+.pick-main,#extras-view{padding:0 20px}
+.pick-cover{position:relative}
+#pick-form .menu-photo{width:100%;height:clamp(135px,23dvh,205px);border-radius:16px;margin:12px 0}
+#pick-form .menu-photo picture{display:block;height:100%}
+.pick-cover>b{position:absolute;bottom:10px;left:10px;background:#ffc53a;color:#261300;border-radius:24px;padding:7px 13px;font:bold 16px Arial;box-shadow:0 2px 9px #28110235}
+#d .pick-desc,#extras-view p{font:14px/1.48 Arial;color:#574943;margin:10px 0 15px}
+#open-extras{display:flex;width:100%;border:1px solid #efc390;background:#fff2dd;color:#391816;border-radius:16px;gap:12px;text-align:left;padding:13px;justify-content:start}
+#open-extras:hover{background:#ffe6ba}
+.pick-plus{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:50%;background:#c41028;color:white;font:24px Arial}
+#open-extras strong{display:block;font:bold 16px Arial}
+#open-extras small{display:block;font:13px Arial;margin-top:4px;color:#815139}
+.pick-chevron{margin-left:auto;color:#af1525;font:28px Arial}
+#chosen-extras:not(:empty){display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#chosen-extras span{background:#f7eae1;padding:6px 9px;border-radius:12px;font:600 12px Arial}
+#pick-form .custom-options{padding:0;border:none;margin:17px 0 12px}
+#pick-form legend{font:bold 14px Arial;padding:0;color:#4a3632}
+#pick-form .custom-grid{display:flex;flex-wrap:wrap;gap:6px}
+#pick-form .custom-check{font:600 13px Arial;border-radius:24px;padding:8px 11px;min-height:38px;gap:6px}
+#pick-form .custom-check input{width:14px;height:14px;flex-basis:14px}
+#pick-form .pick-notes{font:bold 14px Arial;margin:14px 0 8px}
+#pick-form textarea{resize:vertical;min-height:54px;padding:10px 12px;line-height:1.2}
+.share-dish,#extra-back,.edit-line{font:700 14px Arial;color:#b51128;min-height:40px}
+.share-dish{margin:auto}
+#pick-form .pick-bar{display:flex;position:sticky;bottom:0;z-index:3;gap:14px;align-items:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:#fffcf6;box-shadow:0 -4px 16px #3817040c;border-top:1px solid #efe5d9}
+#pick-form .qty,.extra-line>div{display:flex;align-items:center;gap:6px;margin:0}
+#pick-form .qty b,.extra-line output{min-width:19px;text-align:center;font:bold 15px Arial}
+#pick-form .qty button,.extra-line button{background:#f4e9dd;color:#421e16;width:37px;height:37px;font:bold 19px Arial;border-radius:50%}
+#pick-form button:disabled{opacity:.42;cursor:default}
+#d #pick-form .pick-bar>.cta,#extra-done{position:static;flex:1;background:#bf1029;color:white;min-height:53px;border-radius:15px;justify-content:space-between;padding:11px 16px;gap:6px;font:bold 14px Arial;box-shadow:none}
+#d .pick-bar button b{font:bold 16px Arial;white-space:nowrap}
+#extras-view .pick-bar{margin-inline:-20px}
+.extra-line{display:flex;gap:11px;align-items:center;border-top:1px solid #ecdfd2;padding:11px 0;font:600 14px/1.3 Arial}
+.extra-line img{border-radius:13px;object-fit:cover}
+.extra-line span{flex:1;min-width:0}
+.extra-line span b{display:block;color:#a81828;font:700 13px Arial;margin-top:4px}
+.extra-line button:last-child{background:#bd1229;color:white}
+.extra-line.picked{background:#fff2db;box-shadow:0 0 0 0 transparent}
+.extra-line.picked img{outline:2px solid #ffbe41}
+.cart-extras{font:14px/1.5 Arial;border-left:3px solid #ffbe41;padding-left:9px;margin:8px 0}
+.cart-extras b{white-space:nowrap;color:#961429}
+@media(max-width:460px){
+.pick-main,#extras-view{padding-inline:14px}
+#extras-view .pick-bar{margin-inline:-14px}
+#pick-form .pick-bar{padding-inline:14px;gap:10px}
+#d #pick-form .pick-bar>.cta{flex-direction:column;justify-content:center;padding:8px 5px;gap:2px}
+.extra-line{gap:7px;font-size:13px}
+.extra-line img{width:42px;height:42px}
+#pick-form .custom-check{padding:7px 8px;font-size:12px}
+#d .pick-bar button b{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+#extras-view:not([hidden]),#chosen-extras span{animation:extras-show .2s ease-out}
+#pick-form button{transition:background .18s,transform .18s}
+#pick-form button:active{transform:scale(.97)}
+@keyframes extras-show{from{opacity:.35;transform:translateY(6px)}}
+}

@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {QRCodeSVG} from 'qrcode.react';
-import {cop, variants, message, whatsapp, seal, putDraft, getDraft, handoffUrl, parseHandoff, makeOrder, reference} from './core.mjs';
+import {cop, extraLabel, variants, message, whatsapp, seal, putDraft, getDraft, handoffUrl, parseHandoff, makeOrder, reference} from './core.mjs';
 const drafts=new Map();
 function draftFor(order,catalog){
   const cached=drafts.get(order.id);
@@ -55,6 +55,7 @@ function Checkout({order,catalog,onEdit}) {
     <p className="mini">Referencia {reference(order.id)}</p>
     <ul className="checkout-summary">{order.lines.map((l,i)=><li key={i}><b>{l.q} × {catalog[l.id].name}</b>
       {variants(catalog[l.id])[l.opt][0]!=='Única' && ' · '+variants(catalog[l.id])[l.opt][0]}
+      {l.extras?.length>0 && <small>Complementos por unidad · {l.extras.map(e=>extraLabel(e,catalog)).join(', ')}</small>}
       {l.n && <small>{l.n}</small>}</li>)}</ul>
     <p><b>Subtotal {cop(order.subtotal)} COP</b></p>
     {order.details.tipo==='Domicilio' && <p className="mini">Domicilio pendiente de confirmación.</p>}

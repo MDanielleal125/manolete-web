@@ -7,9 +7,15 @@ const cats = ['Todo','Hamburguesas','Perros','Papas','Desgranados','Carnes y pic
 const dialog = $('d');
 const storageKey = 'manolete-carta-v2';
 let cart = [], category = window.ManoleteLayout?.isMobile() ? 1 : 0, query = '', form = {};
-try { cart = (JSON.parse(localStorage.getItem(storageKey)) || []).filter(x => items[x.id] && items[x.id].available!==false && Number.isInteger(x.q) && x.q > 0 && options(items[x.id])[x.opt]); } catch {}
+function validExtras(line){
+  if(line.extras===undefined)return true;
+  return !['Adicionales','Bebidas'].includes(items[line.id].cat)&&Array.isArray(line.extras)&&
+    line.extras.every(e=>items[e.id]?.cat==='Adicionales'&&items[e.id].available!==false&&
+      Number.isInteger(e.opt)&&options(items[e.id])[e.opt]&&Number.isInteger(e.q)&&e.q>0&&e.q<=20&&!e.extras);
+}
+try { cart = (JSON.parse(localStorage.getItem(storageKey)) || []).filter(x => items[x.id] && items[x.id].available!==false && Number.isInteger(x.q) && x.q > 0 && options(items[x.id])[x.opt] && validExtras(x)); } catch {}
 function options(item) { return item.opts || [['Única',item.price]]; }
-function price(x) { return options(items[x.id])[x.opt][1]; }
+function price(x) { return options(items[x.id])[x.opt][1]+(x.extras||[]).reduce((sum,e)=>sum+price(e)*e.q,0); }
 function total() { return cart.reduce((sum,x) => sum + price(x)*x.q,0); }
 function update() {
   window.ManoleteLayout?.syncCount();
@@ -46,22 +52,125 @@ function pop(title,body,context) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop=0;
 }
-let selected=0, quantity=1;
-function pick(id) {
-  if(!items[id] || items[id].available===false)return;
-  selected=id; quantity=1;
-  const item=items[id];
-  pop(item.name,photo(item)+'<p>'+esc(item.desc)+'</p><form id="pick-form"><label>Presentación<select id="variant">'+options(item).map(([n,p],i)=>'<option value="'+i+'">'+esc(n)+' · '+cash(p)+'</option>').join('')+'</select></label>'+window.ManoleteCustomizations.render(item,esc)+'<label>Otras indicaciones<textarea id="note" maxlength="240" placeholder="Escribe aquí cualquier otra indicación"></textarea></label><div class="row"><div class="qty"><button type="button" id="minus">−</button><b id="qty-val">1</b><button type="button" id="more">+</button></div><b id="pick-total"></b></div><button class="cta wide">Agregar al pedido</button></form>');
-  if(window.ManoleteLayout?.isMobile()) {
-    const share=document.createElement('button');share.type='button';share.className='wide';share.textContent='Compartir producto';
-    share.onclick=()=>window.ManoleteLayout.shareLink({producto:id});$('pick-form').append(share);
+function extraName(x) {
+  const item=items[x.id];
+  return item.name+(item.opts?' · '+options(item)[x.opt][0]:'');
+}
+function lineExtras(x){
+  if(!x.extras?.length)return '';
+  return '<div class="cart-extras">'+x.extras.map(e=>'<div>+ '+e.q*x.q+' × '+esc(extraName(e))+' <b>'+cash(price(e)*e.q*x.q)+'</b></div>').join('')+'</div>';
+}
+function pick(id,editIndex=-1) {
+  const item=items[id], old=cart[editIndex];
+  if(!item || item.available===false)return;
+  const custom=window.ManoleteCustomizations;
+  const canAdd=!['Bebidas','Adicionales'].includes(item.cat);
+  const costs=options(item);
+  let quantity=old?.q||1;
+  const choices=canAdd?items.filter(p=>p.cat==='Adicionales'&&p.available!==false).flatMap(p=>options(p).map((_,opt)=>({
+    id:p.id,opt,q:old?.extras?.find(e=>e.id===p.id&&e.opt===opt)?.q||0
+  }))):[];
+  const chosen=()=>choices.filter(e=>e.q);
+  pop(item.name,`
+    <form id="pick-form">
+      <div class="pick-main">
+        <div class="pick-cover">${photo(item)}<b id="base-cost"></b></div>
+        <p class="pick-desc">${esc(item.desc)}</p>
+        <label ${item.opts?'':'hidden'}>Presentación<select id="variant">${costs.map(([n,p],i)=>'<option value="'+i+'">'+esc(n)+' · '+cash(p)+'</option>').join('')}</select></label>
+        ${choices.length?`<button id="open-extras" type="button" aria-controls="extras-view" aria-expanded="false">
+          <span class="pick-plus">+</span><span><strong>Agregar complementos</strong><small>Carne, queso, papas y más</small></span><span class="pick-chevron">›</span>
+        </button><div id="chosen-extras"></div>`:''}
+        ${custom.render(item,esc)}
+        <label class="pick-notes">Otras indicaciones<textarea id="note" rows="2" maxlength="240" placeholder="Ej. Salsas aparte"></textarea></label>
+      </div>
+      <div id="extras-view" hidden></div>
+      <div class="pick-bar">
+        <div class="qty"><button type="button" id="minus" aria-label="Restar producto">−</button><b id="qty-val"></b><button type="button" id="more" aria-label="Sumar producto">+</button></div>
+        <button class="cta" type="submit"><span>${old?'Guardar cambios':'Agregar al pedido'}</span><b id="pick-total" aria-live="polite"></b></button>
+      </div>
+    </form>`);
+  const f=$('pick-form'),main=f.querySelector('.pick-main'),bar=f.querySelector('.pick-bar');
+  const pane=$('extras-view'),open=$('open-extras'),title=dialog.querySelector('h3');
+  $('variant').value=old?.opt??0;
+  if(old){
+    let note=old.n||'';
+    for(const input of f.querySelectorAll('.custom-choice')){
+      if(note===input.value||note.startsWith(input.value+', ')){
+        input.checked=true;note=note.slice(input.value.length+2);
+      }
+    }
+    $('note').value=note;
   }
-  window.ManoleteCustomizations.bind($('pick-form'));
-  function refresh() { $('qty-val').textContent=quantity; $('pick-total').textContent=cash(options(item)[Number($('variant').value)][1]*quantity); }
+  if(window.ManoleteLayout?.isMobile()){
+    const share=document.createElement('button');share.type='button';share.className='share-dish';share.textContent='Compartir producto';
+    share.onclick=()=>window.ManoleteLayout.shareLink({producto:id});main.append(share);
+  }
+  custom.bind(f);
+  function refresh(){
+    const base=costs[+$('variant').value][1],extras=chosen();
+    const extraCost=extras.reduce((sum,e)=>sum+price(e)*e.q,0);
+    $('base-cost').textContent=cash(base);
+    $('qty-val').textContent=quantity;
+    $('minus').disabled=quantity===1;$('more').disabled=quantity===20;
+    $('pick-total').textContent=cash((base+extraCost)*quantity);
+    if(!open)return;
+    open.querySelector('strong').textContent=extras.length?'Editar complementos':'Agregar complementos';
+    open.querySelector('small').textContent=extras.length?'+'+cash(extraCost)+' por unidad':'Carne, queso, papas y más';
+    $('chosen-extras').innerHTML=extras.map(e=>'<span>'+e.q+' × '+esc(extraName(e))+'</span>').join('');
+    if(!pane.hidden){
+      $('extra-total').textContent='+'+cash(extraCost)+' por unidad';
+      pane.querySelectorAll('.extra-line').forEach((row,i)=>{
+        const q=choices[i].q;
+        row.classList.toggle('picked',!!q);
+        row.querySelector('output').textContent=q;
+        row.querySelector('[data-delta="-1"]').disabled=!q;
+        row.querySelector('[data-delta="1"]').disabled=q===20;
+      });
+    }
+  }
+  let draft,scroll;
+  function finish(accept){
+    if(!accept)choices.forEach((e,i)=>e.q=draft[i]);
+    pane.hidden=true;main.hidden=bar.hidden=false;
+    title.textContent=item.name;open.setAttribute('aria-expanded','false');
+    refresh();dialog.scrollTop=scroll;open.focus({preventScroll:true});
+  }
+  if(open)open.onclick=()=>{
+    draft=choices.map(e=>e.q);scroll=dialog.scrollTop;
+    title.textContent='Complementos';open.setAttribute('aria-expanded','true');
+    main.hidden=bar.hidden=true;pane.hidden=false;
+    if(!pane.childElementCount){
+      pane.innerHTML=`<button type="button" id="extra-back">‹ Volver sin cambios</button>
+        <p>Elige los adicionales para cada unidad de <b>${esc(item.name)}</b>.</p>
+        ${choices.map((e,i)=>{
+          const name=esc(extraName(e)),src=items[e.id].img.replace('img/menu/','img/menu/thumbs/');
+          return `<div class="extra-line" data-index="${i}">
+            <img src="${esc(mediaURL(src))}" alt="" width="52" height="52" loading="lazy">
+            <span>${name}<b>+${cash(price(e))}</b></span>
+            <div><button type="button" data-delta="-1" aria-label="Restar ${name}">−</button><output>0</output><button type="button" data-delta="1" aria-label="Sumar ${name}">+</button></div></div>`;
+        }).join('')}
+        <div class="pick-bar"><button type="button" id="extra-done">Listo <b id="extra-total" aria-live="polite"></b></button></div>`;
+      $('extra-back').onclick=()=>finish(false);
+      $('extra-done').onclick=()=>finish(true);
+      pane.onclick=event=>{
+        const btn=event.target.closest('[data-delta]');if(!btn)return;
+        const e=choices[btn.closest('.extra-line').dataset.index];
+        e.q=Math.max(0,Math.min(20,e.q+Number(btn.dataset.delta)));refresh();
+      };
+    }
+    refresh();dialog.scrollTop=0;$('extra-back').focus({preventScroll:true});
+  };
+  f.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pane.hidden){e.preventDefault();finish(false)}});
   $('minus').onclick=()=>{quantity=Math.max(1,quantity-1);refresh()};
   $('more').onclick=()=>{quantity=Math.min(20,quantity+1);refresh()};
   $('variant').onchange=refresh;
-  $('pick-form').onsubmit=e=>{e.preventDefault();cart.push({id, opt:Number($('variant').value),q:quantity,n:[...window.ManoleteCustomizations.read($('pick-form')),$('note').value.trim()].filter(Boolean).join(', ')});update();bag()};
+  f.onsubmit=e=>{
+    e.preventDefault();if(!pane.hidden)return;
+    const line={id,opt:+$('variant').value,q:quantity,n:[...custom.read(f),$('note').value.trim()].filter(Boolean).join(', ')};
+    if(chosen().length)line.extras=chosen();
+    if(old)cart[editIndex]=line;else cart.push(line);
+    update();bag();
+  };
   refresh();
 }
 function change(i,v) {
@@ -70,7 +179,7 @@ function change(i,v) {
   update();bag();
 }
 function bag() {
-  pop('Mi pedido',!cart.length?'<p class="sub">Tu pedido está vacío.</p><a href="#menu" class="cta wide" onclick="document.getElementById(\'d\').close()">Explorar menú</a>':cart.map((x,i)=>'<div class="entry"><div class="row"><b>'+esc(items[x.id].name)+'</b>'+cash(price(x)*x.q)+'</div><p>'+esc(options(items[x.id])[x.opt][0])+' '+esc(x.n)+'</p><div class="row"><div class="qty"><button onclick="change('+i+',-1)">−</button><b>'+x.q+'</b><button onclick="change('+i+',1)">+</button></div><button class="remove" onclick="change('+i+',-99)">Quitar</button></div></div>').join('')+'<div class="row entry"><b>Subtotal</b><b>'+cash(total())+'</b></div><p class="mini">Domicilio y disponibilidad por confirmar con el local.</p><button class="cta wide" onclick="checkout()">Continuar</button><button class="wide" onclick="document.getElementById(\'d\').close()">Seguir eligiendo</button>','bag');
+  pop('Mi pedido',!cart.length?'<p class="sub">Tu pedido está vacío.</p><a href="#menu" class="cta wide" onclick="document.getElementById(\'d\').close()">Explorar menú</a>':cart.map((x,i)=>'<div class="entry"><div class="row"><b>'+esc(items[x.id].name)+'</b>'+cash(price(x)*x.q)+'</div><p>'+esc(options(items[x.id])[x.opt][0])+' '+esc(x.n)+'</p>'+lineExtras(x)+'<div class="row"><div class="qty"><button onclick="change('+i+',-1)">−</button><b>'+x.q+'</b><button onclick="change('+i+',1)">+</button></div><button class="edit-line" onclick="pick('+x.id+','+i+')">Editar</button><button class="remove" onclick="change('+i+',-99)">Quitar</button></div></div>').join('')+'<div class="row entry"><b>Subtotal</b><b>'+cash(total())+'</b></div><p class="mini">Domicilio y disponibilidad por confirmar con el local.</p><button class="cta wide" onclick="checkout()">Continuar</button><button class="wide" onclick="document.getElementById(\'d\').close()">Seguir eligiendo</button>','bag');
 }
 
 let snapshot=null, snapshotKey='';
