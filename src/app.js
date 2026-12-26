@@ -39,7 +39,7 @@ function show(k=category) {
   category=k;
   $('tabs').innerHTML=cats.map((n,i)=>'<button type="button" data-cat="'+i+'" class="'+(i===k?'on':'')+'" aria-pressed="'+(i===k)+'">'+esc(n)+'</button>').join('');
   const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  let found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k]) && norm(item.name+' '+item.desc+' '+(item.opts||[]).map(o=>o[0]).join(' ')).includes(norm(query)));
+  let found=items.filter(item=>item.available!==false && (!k || item.cat===cats[k]) && norm(item.name+' '+(item.flavors?.flat().join(' ')||'')+' '+item.desc+' '+(item.opts||[]).map(o=>o[0]).join(' ')).includes(norm(query)));
   found=window.ManoleteLayout?.filter(found) || found;
   window.ManoleteLayout?.apply();
   $('menu-count').textContent=found.length+' productos';
@@ -77,6 +77,7 @@ function pick(id,editIndex=-1) {
         <div class="pick-cover">${photo(item)}<b id="base-cost"></b></div>
         <p class="pick-desc">${esc(item.desc)}</p>
         <label ${item.opts?'':'hidden'}>Presentación<select id="variant">${costs.map(([n,p],i)=>'<option value="'+i+'">'+esc(n)+' · '+cash(p)+'</option>').join('')}</select></label>
+        ${item.flavors?'<label>Sabor<select id="soda-flavor" required></select></label>':''}
         ${choices.length?`<button id="open-extras" type="button" aria-controls="extras-view" aria-expanded="false">
           <span class="pick-plus">+</span><span><strong>Agregar complementos</strong><small>Carne, queso, papas y más</small></span><span class="pick-chevron">›</span>
         </button><div id="chosen-extras"></div>`:''}
@@ -163,10 +164,19 @@ function pick(id,editIndex=-1) {
   f.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pane.hidden){e.preventDefault();finish(false)}});
   $('minus').onclick=()=>{quantity=Math.max(1,quantity-1);refresh()};
   $('more').onclick=()=>{quantity=Math.min(20,quantity+1);refresh()};
-  $('variant').onchange=refresh;
+  function refreshFlavor(previous){
+    if(!item.flavors)return;
+    const available=item.flavors[+$('variant').value];
+    const field=$('soda-flavor');
+    field.replaceChildren(new Option('Elige un sabor',''),...available.map(name=>new Option(name,name)));
+    field.value=available.includes(previous)?previous:'';
+  }
+  refreshFlavor(old?.flavor);
+  $('variant').onchange=()=>{refreshFlavor($('soda-flavor')?.value);refresh()};
   f.onsubmit=e=>{
     e.preventDefault();if(!pane.hidden)return;
     const line={id,opt:+$('variant').value,q:quantity,n:[...custom.read(f),$('note').value.trim()].filter(Boolean).join(', ')};
+    if(item.flavors)line.flavor=$('soda-flavor').value;
     if(chosen().length)line.extras=chosen();
     if(old)cart[editIndex]=line;else cart.push(line);
     update();bag();
@@ -179,7 +189,7 @@ function change(i,v) {
   update();bag();
 }
 function bag() {
-  pop('Mi pedido',!cart.length?'<p class="sub">Tu pedido está vacío.</p><a href="#menu" class="cta wide" onclick="document.getElementById(\'d\').close()">Explorar menú</a>':cart.map((x,i)=>'<div class="entry"><div class="row"><b>'+esc(items[x.id].name)+'</b>'+cash(price(x)*x.q)+'</div><p>'+esc(options(items[x.id])[x.opt][0])+' '+esc(x.n)+'</p>'+lineExtras(x)+'<div class="row"><div class="qty"><button onclick="change('+i+',-1)">−</button><b>'+x.q+'</b><button onclick="change('+i+',1)">+</button></div><button class="edit-line" onclick="pick('+x.id+','+i+')">Editar</button><button class="remove" onclick="change('+i+',-99)">Quitar</button></div></div>').join('')+'<div class="row entry"><b>Subtotal</b><b>'+cash(total())+'</b></div><p class="mini">Domicilio y disponibilidad por confirmar con el local.</p><button class="cta wide" onclick="checkout()">Continuar</button><button class="wide" onclick="document.getElementById(\'d\').close()">Seguir eligiendo</button>','bag');
+  pop('Mi pedido',!cart.length?'<p class="sub">Tu pedido está vacío.</p><a href="#menu" class="cta wide" onclick="document.getElementById(\'d\').close()">Explorar menú</a>':cart.map((x,i)=>'<div class="entry"><div class="row"><b>'+esc(items[x.id].name)+'</b>'+cash(price(x)*x.q)+'</div><p>'+esc(options(items[x.id])[x.opt][0])+(items[x.id].flavors?' · '+esc(x.flavor||'Elige un sabor en Editar'):'')+' '+esc(x.n)+'</p>'+lineExtras(x)+'<div class="row"><div class="qty"><button onclick="change('+i+',-1)">−</button><b>'+x.q+'</b><button onclick="change('+i+',1)">+</button></div><button class="edit-line" onclick="pick('+x.id+','+i+')">Editar</button><button class="remove" onclick="change('+i+',-99)">Quitar</button></div></div>').join('')+'<div class="row entry"><b>Subtotal</b><b>'+cash(total())+'</b></div><p class="mini">Domicilio y disponibilidad por confirmar con el local.</p><button class="cta wide" onclick="checkout()">Continuar</button><button class="wide" onclick="document.getElementById(\'d\').close()">Seguir eligiendo</button>','bag');
 }
 
 let snapshot=null, snapshotKey='';
@@ -199,14 +209,20 @@ function loadCheckout() {
   return checkoutLoad;
 }
 function checkout() {
+  const missing=cart.findIndex(x=>items[x.id].flavors&&!items[x.id].flavors[x.opt].includes(x.flavor));
+  if(missing>=0)return pick(cart[missing].id,missing);
   loadCheckout().catch(()=>{});
   if (!cart.length) return bag();
-  pop('Entrega y pago','<form id="details"><label>Tu nombre<input required name="nombre" maxlength="80"></label><label>¿Cómo lo recibes?<select name="tipo"><option>Recoger en el local</option><option>Domicilio</option></select></label><div id="place"><label>Dirección<input maxlength="160" name="dir"></label><label>Barrio<input maxlength="100" name="barrio"></label></div><label>Forma de pago<select name="pago"><option>Efectivo</option><option>Nequi</option></select></label><label>Observaciones generales<textarea name="obs" maxlength="400"></textarea></label><p class="mini">Para Nequi, espera la confirmación del restaurante antes de pagar y comparte el comprobante en el chat.</p><button class="cta wide">Revisar pedido</button><button type="button" class="wide" onclick="bag()">Volver al pedido</button></form>');
+  pop('Entrega y pago','<form id="details"><label>Tu nombre<input required name="nombre" maxlength="80"></label><label>¿Cómo lo recibes?<select name="tipo"><option>Recoger en el local</option><option>Domicilio</option></select></label><div id="place"><label>Dirección<input maxlength="160" name="dir"></label><label>Barrio<input maxlength="100" name="barrio"></label><div id="delivery-point"></div></div><label>Forma de pago<select name="pago"><option>Efectivo</option><option>Nequi</option></select></label><label>Observaciones generales<textarea name="obs" maxlength="400"></textarea></label><p class="mini">Para Nequi, espera la confirmación del restaurante antes de pagar y comparte el comprobante en el chat.</p><button class="cta wide">Revisar pedido</button><button type="button" class="wide" onclick="bag()">Volver al pedido</button></form>');
   const f=$('details');
   for(const k in form) if(f.elements[k]) f.elements[k].value=form[k];
-  function address(){const delivery=f.elements.tipo.value==='Domicilio';$('place').hidden=!delivery;f.elements.dir.required=delivery;f.elements.barrio.required=delivery;}
+  const pin=deliveryPoint($('delivery-point'),form.point);
+  for(const field of [f.elements.dir,f.elements.barrio]){
+    field.addEventListener('input',()=>{if(field.value.trim()&&pin.value())$('pin-notice').textContent='Comprueba que el punto guardado coincida con la dirección.';});
+  }
+  function address(){const delivery=f.elements.tipo.value==='Domicilio';$('place').hidden=!delivery;f.elements.dir.required=delivery;f.elements.barrio.required=delivery;if(!delivery)pin.clear();}
   f.elements.tipo.onchange=address;address();
-  f.onsubmit=e=>{e.preventDefault();form=Object.fromEntries(new FormData(f));preview()};
+  f.onsubmit=e=>{e.preventDefault();form=Object.fromEntries(new FormData(f));if(form.tipo==="Domicilio"&&pin.value())form.point=pin.value();preview()};
 }
 async function preview() {
   const current=dialog.firstElementChild;
@@ -251,3 +267,156 @@ window.addEventListener('hashchange',recoverHandoff);
 show();update();recoverHandoff();
 
 dialog.addEventListener('close',()=>{window.ManoleteCheckout?.unmount();if(location.hash.startsWith('#pedido=')) history.replaceState(null,'',location.pathname+location.search);});
+
+function deliveryPoint(host,initial){
+  host.innerHTML=`<button type="button" class="pin-toggle" aria-expanded="false" aria-controls="pin-picker">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+    <span>Agregar ubicación <small>Opcional</small></span><b>+</b></button>
+    <div id="pin-picker" hidden>
+      <p>Toca el mapa o usa el GPS. El punto se guarda al instante y va en el mismo mensaje del pedido.</p>
+      <button type="button" id="pin-gps">Usar mi ubicación actual</button>
+      <div class="pin-map" hidden>
+        <canvas tabindex="0" aria-label="Punto de entrega en Piedecuesta. Toca el mapa o usa las flechas para ajustar la ubicación."></canvas>
+        <i aria-hidden="true"></i>
+        <div><button type="button" aria-label="Acercar ubicación">+</button><button type="button" aria-label="Alejar ubicación">−</button></div>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
+      </div>
+      <p role="status" id="pin-status"></p>
+      <div id="pin-selected" hidden>
+        <a id="pin-preview" target="_blank" rel="noreferrer">Comprobar en Google Maps ↗</a>
+        <button type="button" id="pin-confirm">Listo</button>
+      </div>
+      <button type="button" id="pin-cancel">Continuar sin ubicación</button>
+    </div>
+    <div id="pin-saved" hidden>
+      <div id="pin-mini" class="pin-map has-point" hidden><canvas aria-label="Punto de entrega guardado"></canvas><i aria-hidden="true"></i><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a></div>
+      <a id="pin-saved-url" target="_blank" rel="noreferrer"></a>
+      <small id="pin-help">Para mover el punto, pulsa Editar.</small>
+      <button type="button" id="pin-remove">Quitar ubicación</button>
+    </div><small id="pin-notice" role="status"></small>`;
+  const toggle=host.querySelector('.pin-toggle'),pane=$('pin-picker'),gps=$('pin-gps');
+  const map=pane.querySelector('.pin-map'),canvas=map.querySelector('canvas'),status=$('pin-status');
+  const [lat,lng]=$('visit-form').elements.destination.value.split(',').map(Number);
+  const view={center:[0,0],scale:.32};
+  let saved=initial,draft,data,drag,serial=0;
+  const mini=$('pin-mini'),savedURL=$('pin-saved-url');
+  async function showSaved(point){
+    mini.hidden=true;
+    if(!point)return;
+    savedURL.textContent='Ver punto en Google Maps ↗';
+    try{
+      await loadCheckout();
+      if(!host.isConnected||saved!==point)return;
+      savedURL.href=window.ManoleteCheckout.mapsUrl(point);
+      data=await window.loadStreetMap();
+      if(!host.isConnected||saved!==point||!pane.hidden)return;
+      mini.hidden=false;
+      window.paintDeliveryMap(mini.querySelector('canvas'),data,{center:centerOn(point),scale:1.1});
+    }catch{mini.hidden=true}
+  }
+  const centerOn=p=>[(p.lng-lng)*110500,(p.lat-lat)*111200];
+  function draw(){
+    if(data&&!pane.hidden)window.paintDeliveryMap(canvas,data,view);
+  }
+  function close(){
+    serial++;pane.hidden=true;drag=null;gps.disabled=false;
+    toggle.setAttribute('aria-expanded','false');
+    toggle.querySelector('span').innerHTML=saved?'Punto de entrega guardado':'Agregar ubicación <small>Opcional</small>';
+    toggle.querySelector('b').textContent=saved?'Editar':'+';
+    $('pin-saved').hidden=!saved;
+
+    showSaved(saved);
+  }
+  function clear(changed=false){
+    $('pin-notice').textContent=changed&&saved?'Cambiaste la dirección. Vuelve a elegir el punto si deseas compartirlo.':'';
+    saved=null;delete form.point;savedURL.removeAttribute('href');savedURL.textContent='';close();
+  }
+  function previewPoint(text){
+    $('pin-selected').hidden=!draft;
+    map.classList.toggle('has-point',!!draft);
+    if(draft)$('pin-preview').href=window.ManoleteCheckout.mapsUrl(draft);
+    status.textContent=text;
+    draw();
+  }
+  function mark(){
+    serial++;gps.disabled=false;
+    const [x,y]=view.center;
+    draft={lat:+(lat+y/111200).toFixed(6),lng:+(lng+x/110500).toFixed(6)};
+    savePoint('Punto guardado. Arrastra el mapa para ajustar la entrada.');
+  }
+  toggle.onclick=async()=>{
+    if(!pane.hidden){close();return}
+    const token=++serial;
+    toggle.setAttribute('aria-expanded','true');toggle.querySelector('b').textContent='−';
+    pane.hidden=false;map.hidden=true;$('pin-selected').hidden=true;$('pin-notice').textContent='';
+    $('pin-saved').hidden=true;
+    draft=saved;view.center=draft?centerOn(draft):[-220,350];view.scale=draft?1.25:.16;
+    status.textContent='Cargando mapa…';
+    try{
+      await loadCheckout();
+      if(!host.isConnected||pane.hidden)return;
+      gps.disabled=false;
+      data=await window.loadStreetMap();
+      if(!host.isConnected||pane.hidden)return;
+      map.hidden=false;
+      previewPoint(token===serial?(draft?'Punto guardado. Puedes ajustarlo.':'Acerca el mapa y toca el lugar de entrega.'):status.textContent);
+    }catch{
+      if(host.isConnected&&!pane.hidden)status.textContent='Mapa no disponible. Puedes continuar con la dirección escrita.';
+    }
+  };
+  gps.onclick=async()=>{
+    const token=++serial;
+    if(!navigator.geolocation){status.textContent='GPS no disponible. Señala el punto en el mapa.';return}
+    gps.disabled=true;status.textContent='Buscando tu ubicación…';
+    const current=()=>token===serial&&host.isConnected&&!pane.hidden;
+    const fail=()=>{if(current()){gps.disabled=false;status.textContent='No pudimos usar el GPS. Toca el mapa o continúa sin ubicación.'}};
+    try{
+      await loadCheckout();if(!current())return;
+      navigator.geolocation.getCurrentPosition(({coords})=>{
+        if(!current())return;
+        gps.disabled=false;
+        draft={lat:+coords.latitude.toFixed(6),lng:+coords.longitude.toFixed(6)};
+        view.center=centerOn(draft);view.scale=1.2;
+        savePoint('Punto guardado. Precisión aproximada de '+Math.round(coords.accuracy)+' m. Revisa la entrada.');
+      },fail,{timeout:10000,enableHighAccuracy:true,maximumAge:30000});
+    }catch{fail()}
+  };
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary)return;
+    canvas.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,y:e.clientY,base:view.center};
+  };
+  function move(e){
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    view.center=[drag.base[0]-dx/view.scale,drag.base[1]+dy/view.scale];
+    draw();
+  }
+  canvas.onpointermove=e=>{if(drag&&e.isPrimary)move(e)};
+  canvas.onpointercancel=()=>{if(drag)view.center=drag.base;drag=null;draw()};
+  canvas.onpointerup=e=>{
+    if(!drag||!e.isPrimary)return;
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5){
+      const r=canvas.getBoundingClientRect();
+      view.center=[drag.base[0]+(e.clientX-r.left-r.width/2)/view.scale,drag.base[1]-(e.clientY-r.top-r.height/2)/view.scale];
+      view.scale=Math.min(2,view.scale*1.75);
+    }else move(e);
+    drag=null;mark();
+  };
+  canvas.onkeydown=e=>{
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+    if(!delta)return;
+    e.preventDefault();view.center=view.center.map((n,i)=>n+delta[i]*12/view.scale);mark();
+  };
+  map.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
+    view.scale=Math.min(4,Math.max(.07,view.scale*(i ? .6 : 1.7)));draw();
+  });
+  function savePoint(text){
+    saved=draft;
+    form.point=saved;
+    previewPoint(text);
+  }
+  $('pin-confirm').onclick=()=>{close();toggle.focus()};
+  $('pin-cancel').onclick=$('pin-remove').onclick=()=>{clear();toggle.focus()};
+  close();
+  return {clear,value:()=>saved};
+}

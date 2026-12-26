@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {QRCodeSVG} from 'qrcode.react';
-import {cop, extraLabel, variants, message, whatsapp, seal, putDraft, getDraft, handoffUrl, parseHandoff, makeOrder, reference} from './core.mjs';
+import {mapsUrl, cop, extraLabel, variants, message, whatsapp, seal, putDraft, getDraft, handoffUrl, parseHandoff, makeOrder, reference} from './core.mjs';
 const drafts=new Map();
 function draftFor(order,catalog){
   const cached=drafts.get(order.id);
@@ -30,6 +30,9 @@ function Checkout({order,catalog,onEdit}) {
   const [qr,setQr]=useState(''),[state,setState]=useState('loading'),[notice,setNotice]=useState('');
   const draft=useRef(null);
   const text=message(order,catalog), wa=whatsapp(config.phone,text);
+  const point=order.details.point;
+
+
   const web='https://web.whatsapp.com/send?phone='+config.phone+'&text='+encodeURIComponent(text);
   useEffect(()=>{
     let active=true;setQr('');setNotice('');setState('loading');
@@ -55,10 +58,15 @@ function Checkout({order,catalog,onEdit}) {
     <p className="mini">Referencia {reference(order.id)}</p>
     <ul className="checkout-summary">{order.lines.map((l,i)=><li key={i}><b>{l.q} × {catalog[l.id].name}</b>
       {variants(catalog[l.id])[l.opt][0]!=='Única' && ' · '+variants(catalog[l.id])[l.opt][0]}
+      {l.flavor && ' · '+l.flavor}
       {l.extras?.length>0 && <small>Complementos por unidad · {l.extras.map(e=>extraLabel(e,catalog)).join(', ')}</small>}
       {l.n && <small>{l.n}</small>}</li>)}</ul>
     <p><b>Subtotal {cop(order.subtotal)} COP</b></p>
     {order.details.tipo==='Domicilio' && <p className="mini">Domicilio pendiente de confirmación.</p>}
+    {point && <div className="pin-review">
+      <a href={mapsUrl(point)} target="_blank" rel="noreferrer">Ver punto en Google Maps ↗</a>
+      <small>La ubicación va en el mismo mensaje del pedido.</small>
+    </div>}
     {mobile ? <>
       <p>Abre WhatsApp, revisa el mensaje y envíalo al restaurante.</p>
       <a className="cta green wide" href={wa} target="_blank" rel="noopener noreferrer" onClick={()=>setNotice('Revisa y envía el mensaje en WhatsApp. El pedido sigue pendiente de confirmación.')}>Abrir WhatsApp</a>
@@ -80,7 +88,7 @@ function Checkout({order,catalog,onEdit}) {
 }
 let root;
 window.ManoleteCheckout={
-  makeOrder,
+  makeOrder, mapsUrl,
   mount(el,opts){if(root)root.unmount();root=createRoot(el);root.render(<Checkout {...opts}/>);},
   unmount(){if(root){root.unmount();root=null;}},
   async recover(hash,catalog){

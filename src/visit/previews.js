@@ -24,15 +24,15 @@
       if(!detail.hidden)detail.scrollIntoView({block:'nearest'});
     };
   });
-  function paint(canvas,data,index){
+  function paint(canvas,data,index,view){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const d=Math.min(devicePixelRatio,2);
     canvas.width=w*d;canvas.height=h*d;
     const c=canvas.getContext('2d');c.scale(d,d);
     const banner=index===0;
-    const [x,y]=banner?[-385,550]:window.manoleteBranches[index-1].xy;
-    const s=banner?w/2600:Math.max(w/820,h/410);
+    const [x,y]=view?.center??(banner?[-385,550]:window.manoleteBranches[index-1].xy);
+    const s=view?.scale??(banner?w/2600:Math.max(w/820,h/410));
     const X=u=>w/2+(u-x)*s,Y=v=>h/2+(y-v)*s;
     c.fillStyle='#e9edea';c.fillRect(0,0,w,h);
     c.lineJoin=c.lineCap='round';
@@ -58,6 +58,7 @@
       c.strokeText(name,0,0);c.fillText(name,0,0);c.restore();
     }
   }
+  window.paintDeliveryMap=(canvas,data,view)=>paint(canvas,data,1,view);
   async function start(){
     try{
       const data=await window.loadStreetMap();

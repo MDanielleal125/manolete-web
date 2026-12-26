@@ -27,8 +27,9 @@ export function normalizeLines(lines, catalog) {
     const item = catalog[id];
     if (!Number.isInteger(id) || !item || item.available === false || item.id !== id || !Number.isInteger(opt) || !variants(item)[opt] ||
         !Number.isInteger(q) || q < 1 || q > 20 || (line.n && String(line.n).length > 400)) throw Error('Hay un producto o cantidad inválidos.');
+    if(item.flavors&&!item.flavors[opt]?.includes(line.flavor))throw Error('Elige un sabor disponible para esta presentación.');
     const extras=normalizeExtras(line.extras,item,catalog);
-    return {id, opt, q, n:clean(line.n,400),...(extras.length?{extras}:{})};
+    return {id, opt, q, n:clean(line.n,400),...(item.flavors?{flavor:line.flavor}:{}),...(extras.length?{extras}:{})};
   });
 }
 export function makeOrder(lines, details, catalog, id = crypto.randomUUID(), date = new Date().toISOString()) {
@@ -38,11 +39,16 @@ export function makeOrder(lines, details, catalog, id = crypto.randomUUID(), dat
   const barrio = tipo === 'Domicilio' ? clean(details.barrio,100) : '';
   if (!nombre || !['Recoger en el local','Domicilio'].includes(tipo) || !['Efectivo','Nequi'].includes(pago) ||
       (tipo === 'Domicilio' && (!dir || !barrio))) throw Error('Completa los datos de entrega y pago.');
+  let point;
+  if(tipo==='Domicilio'&&details.point){
+    mapsUrl(details.point);
+    point={lat:details.point.lat,lng:details.point.lng};
+  }
   const subtotal = lines.reduce((sum,l)=>{
     const extraCost=(l.extras||[]).reduce((a,e)=>a+variants(catalog[e.id])[e.opt][1]*e.q,0);
     return sum+(variants(catalog[l.id])[l.opt][1]+extraCost)*l.q;
   },0);
-  return {version:1,id,date,lines,subtotal,details:{nombre,tipo,pago,dir,barrio,obs:clean(details.obs,400)}};
+  return {version:1,id,date,lines,subtotal,details:{nombre,tipo,pago,dir,barrio,obs:clean(details.obs,400),...(point?{point}:{})}};
 }
 export function validateOrder(order,catalog) {
   if (!order || order.version !== 1 || !/^[0-9a-f-]{36}$/i.test(order.id) || !Number.isFinite(Date.parse(order.date))) throw Error('Pedido inválido.');
@@ -53,22 +59,43 @@ export function reference(id) {
   return 'MAN-'+hex.slice(0,4)+'-'+hex.slice(4,8)+'-'+hex.slice(8,12);
 }
 export const cop = n => '$' + n.toLocaleString('es-CO');
+export function mapsUrl(point) {
+  if (!point || !Number.isFinite(point.lat) || Math.abs(point.lat)>90 ||
+      !Number.isFinite(point.lng) || Math.abs(point.lng)>180) throw Error('Revisa el punto de entrega.');
+  return 'https://www.google.com/maps/search/?api=1&query='+point.lat.toFixed(6)+'%2C'+point.lng.toFixed(6);
+}
 export function message(order,catalog) {
-  const o = validateOrder(order,catalog), d = o.details;
+  const o=validateOrder(order,catalog),d=o.details,delivery=d.tipo==='Domicilio';
+  const lines=o.lines.map(l=>{
+    const item=catalog[l.id],variant=variants(item)[l.opt][0];
+    const name=(item.cat==='Adicionales'?'Adicional: ':'')+item.name;
+    return [
+      '*'+l.q+' × '+name+(variant!=='Única'?' ('+variant+')':'')+(l.flavor?' · '+l.flavor:'')+'*',
+      ...(l.n?['  · '+l.n]:[]),
+      ...(l.extras?.length?['  + Complementos por unidad: '+l.extras.map(e=>extraLabel(e,catalog)).join(', ')]:[])
+    ].join('\n');
+  });
   return [
-    'Hola Manolete, quiero solicitar este pedido.',
-    'Referencia: ' + reference(o.id), 'Fecha: ' + new Date(o.date).toLocaleString('es-CO',{timeZone:'America/Bogota'}),
-    'Cliente: ' + d.nombre, 'Entrega: ' + d.tipo,
-    ...(d.tipo === 'Domicilio' ? ['Dirección: '+d.dir,'Barrio: '+d.barrio,'Domicilio: costo pendiente de confirmación'] : []),
-    'Productos:',
-    ...o.lines.map(l => {
-      const item=catalog[l.id], variant=variants(item)[l.opt][0];
-      return (item.cat==='Adicionales'?'Adicional: ':'')+l.q+' × '+item.name+(variant !== 'Única' ? ' ('+variant+')' : '')+(l.n ? ' · '+l.n : '')+
-        (l.extras?.length?'\n  Complementos por unidad: '+l.extras.map(e=>extraLabel(e,catalog)).join(', '):'');
-    }),
-    'Subtotal: '+cop(o.subtotal)+' COP', 'Pago: '+d.pago,
-    ...(d.obs ? ['Observaciones: '+d.obs] : []),
-    '¿Me confirman disponibilidad, total y tiempo de entrega?'
+    '¡Hola, Manolete! Quisiera hacer este pedido.',
+    '🧾 *PEDIDO '+reference(o.id)+'*',
+    new Date(o.date).toLocaleString('es-CO',{timeZone:'America/Bogota'}),
+    '',
+    '*Cliente:* '+d.nombre,
+    '*Entrega:* '+d.tipo,
+    ...(delivery?['*Dirección:* '+d.dir,'*Barrio:* '+d.barrio]:[]),
+    ...(d.point?['📍 '+mapsUrl(d.point)]:[]),
+    '*Pago:* '+d.pago,
+    '',
+    '🍔 *PRODUCTOS*',
+    lines.join('\n\n'),
+    ...(d.obs?['','*Observaciones:* '+d.obs]:[]),
+    '',
+    '━━━━━━━━━━━━━━',
+    '*SUBTOTAL: '+cop(o.subtotal)+' COP*',
+    '━━━━━━━━━━━━━━',
+    ...(delivery?['Domicilio: costo pendiente de confirmación']:[]),
+    '',
+    delivery?'¿Me confirman disponibilidad, total y tiempo de entrega?':'¿Me confirman disponibilidad, total y hora de recogida?'
   ].join('\n');
 }
 export function whatsapp(phone, text) {

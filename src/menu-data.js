@@ -532,16 +532,33 @@ window.ManoleteMenu = [
     "cat": "Bebidas",
     "name": "Gaseosa para compartir",
     "price": 9000,
-    "desc": "Elige la presentación de tu gaseosa.",
+    "desc": "Elige el tamaño y el sabor. Piña disponible solo en 1.5 Lt.",
     "img": "img/menu/5-2.webp",
     "opts": [
       [
-        "1,5 L",
+        "1.5 Lt",
         9000
       ],
       [
-        "Familiar",
+        "Familiar 2.5 Lt",
         11000
+      ]
+    ],
+    "flavors": [
+      [
+        "Pepsi",
+        "Coca-Cola",
+        "Colombiana",
+        "Manzana",
+        "Kola Hipinto",
+        "Piña"
+      ],
+      [
+        "Pepsi",
+        "Coca-Cola",
+        "Colombiana",
+        "Manzana",
+        "Kola Hipinto"
       ]
     ]
   },

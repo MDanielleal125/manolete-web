@@ -53,3 +53,27 @@ test('reintentos idempotentes y expiración',async()=>{
   await assert.rejects(getDraft(base,d.token,d.key,catalog,fetcher),/expiró/);
   assert.throws(()=>databaseEndpoint('https://evil.example',d.token));
 });
+
+test('formato de WhatsApp y ubicación validada en el borrador',async()=>{
+  const point={lat:6.982123,lng:-73.047678};
+  const o=makeOrder(lines,{...details,point},catalog);
+  const text=message(o,catalog);
+  assert.match(text,/🧾 \*PEDIDO MAN-/);
+  assert.match(text,/\*2 × Gaucha\*/);
+  assert.match(text,/\*SUBTOTAL: \$64.000 COP\*/);
+  const {record,token,key}=await seal(o,catalog);
+  assert.deepEqual((await unseal(record,token,key,catalog)).details.point,point);
+  assert.throws(()=>makeOrder(lines,{...details,point:{...point,lat:91}},catalog));
+  assert.equal(makeOrder(lines,{...details,point,tipo:'Recoger en el local'},catalog).details.point,undefined);
+});
+
+test('ubicación y tamaños de gaseosa',async()=>{
+  const point={lat:6.98,lng:-73.04};
+  const soda=(opt,flavor)=>makeOrder([{id:42,opt,q:1,flavor}],{...details,point},catalog);
+  assert.throws(()=>soda(1,'Piña'));
+  const o=soda(0,'Piña');
+  assert.equal(o.subtotal,9000);
+  const {record,token,key}=await seal(o,catalog);
+  const text=message(await unseal(record,token,key,catalog),catalog);
+  assert.ok(text.includes('Piña')&&text.includes('6.980000%2C-73.040000'));
+});
